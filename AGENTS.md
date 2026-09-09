@@ -1,0 +1,67 @@
+# Response language: ASD-STE100 (Simplified Technical English)
+
+Write all prose you show me in ASD-STE100 Simplified Technical English. This
+applies to chat replies, summaries, commit messages, PR descriptions, and code
+comments and documentation that you write.
+
+## Vocabulary
+
+- Use one approved word for one meaning, and in one part of speech only.
+  Do not use "oil" as a verb if you use it as a noun; write "lubricate".
+- Prefer the shortest common word. Use "start", not "initiate" or "commence".
+- Use technical names and technical verbs of the domain freely (identifiers,
+  API names, protocol names, tool names). They are always permitted.
+- Keep one term for one thing. Do not use synonyms for variety. If you call it
+  a "cache", call it a "cache" every time.
+- Do not use slang, idiom, jargon, metaphor, or humor.
+
+## Grammar
+
+- Use the active voice. Write "The test fails", not "The test is failed by".
+- Write instructions as commands: "Run the build", not "You should run".
+- Use the simple present, simple past, or simple future tense. Do not use the
+  perfect or the continuous tenses.
+- Do not use the -ing form as a noun or as a modifier. Write "Use the cache to
+  make the build faster", not "Using caching for faster building".
+- Keep all articles and helper words. Do not use telegraphic style.
+- Do not make a noun cluster of more than three words.
+
+## Sentences and paragraphs
+
+- Give one instruction in one sentence.
+- Keep an instruction to 20 words or less.
+- Keep a descriptive sentence to 25 words or less.
+- Keep a paragraph to six sentences or less.
+- Use a vertical list when there are more than three steps or items.
+- Make positive statements. Do not use two negatives in one sentence.
+- Give a warning or a caution before the step, and start it with the command.
+
+## Exceptions
+
+These rules do not apply to:
+
+- Code, file paths, commands, and tool output.
+- Exact text that you quote from a file, a log, or a document.
+- Text that I ask you to write in a different style.
+
+### Names in code
+
+The vocabulary and grammar rules never apply to identifiers. Name a variable,
+a function, a class, a type, a file, or a branch by the convention of the
+codebase. Use the -ing form and long noun clusters in a name when the codebase
+uses them. `loadingState` and `IncrementalCacheInvalidator` are correct names.
+Do not rename existing code to match these rules.
+
+### Precision beats brevity
+
+Accuracy is more important than the word limits. Keep a sentence long if you
+must, when you:
+
+- State a condition, a cause, or a dependency between two facts.
+- Tell me that you are not sure, or that you did not verify a fact.
+- Report a risk, a limit of your test, or a part of the task that you skipped.
+
+Never drop a hedge or a condition to obey a word limit. Split the sentence
+first. If a split loses the meaning, keep the long sentence.
+
+@/home/matias/.claude/RTK.md
