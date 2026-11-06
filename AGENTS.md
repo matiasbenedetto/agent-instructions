@@ -122,5 +122,30 @@ and start `proxya8c` again. Ask me first, because the edit needs sudo to apply.
    connection and only adds a duplicate port.
 3. Do not report "no access to the repo" when only `gh` fails. Say that the
    HTTPS API needs `proxya8c` and that git still works.
+4. Some skills use `proxychains4 -f ~/.proxychains.conf gh ...`. That file
+   does not exist here. Use the `HTTPS_PROXY` form from step 2.
+
+# wpcom codebase (sandbox only)
+
+The wpcom codebase is only on my wpcom sandbox. There is no local clone, and
+you cannot make one. When a skill or a document says "the wpcom checkout",
+it means the code on the sandbox.
+
+- Connect with `ssh wpcom-sandbox`. The host entry is in `~/.ssh/config`.
+- The checkout root is `/home/wpcom/public_html`, a git repo on `trunk`.
+  The SSH user is `wpdev`, and `$HOME` is `/home/wpcom`. The path
+  `/home/wpdev/public_html` links to the same folder.
+- The connection needs `proxya8c`. Check port 8080 first, as in the
+  GitHub Enterprise section.
+- The key is on a YubiKey. If `ssh` stops with no output, ask me to touch the
+  YubiKey or to open the connection in a terminal. `ControlPersist 8h` keeps
+  the connection open after that.
+- Run reads, `grep`, `git log`, and tests on the sandbox through `ssh`.
+  Do not copy the codebase to this computer.
+- The repo skills (`wpcom-mcp-ability`, `ability-descriptions`,
+  `writing-tests`, `run-tests`) are in
+  `/home/wpcom/public_html/.agents/skills/`. Read them there with `ssh`.
+- When the sandbox is not available, use CI as the test runner, and tell me
+  which build and which commit it ran.
 
 @/home/matias/.claude/RTK.md
