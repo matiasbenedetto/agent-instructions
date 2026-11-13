@@ -1,6 +1,8 @@
 # agent-instructions
 
-`AGENTS.md` is the single global instruction file for all my code agents.
+`AGENTS.md` is the global instruction file for all my code agents. It holds
+the rules that apply to all tasks. The rules that apply only to some tasks are
+in `topics/`.
 
 ## Layout
 
@@ -18,9 +20,49 @@ Each agent reads the file through a symlink chain:
 
 Cursor has no global instruction file. Paste the rules in Cursor Settings > Rules.
 
+## Topic files
+
+`AGENTS.md` has a table. Each row gives a condition and the absolute path of a
+topic file. The agent reads the file with its file tool before the action.
+Agents load a topic file only when its condition is true, so most sessions do
+not load it.
+
+| File | Rules for |
+|---|---|
+| `topics/github-enterprise.md` | `gh` and API calls to `github.a8c.com` |
+| `topics/wpcom-sandbox.md` | The wpcom sandbox and its `ssh` connection |
+| `topics/pr-review-rounds.md` | PR review rounds |
+| `topics/ui-screenshots.md` | Before and after screenshots in PRs |
+| `topics/browser-work.md` | Browser tasks |
+
+The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
+`@` imports. This is correct, because only Claude Code has the RTK hook. Other
+agents see the line as text.
+
+## Agent support
+
+These results are from 2026-11-13. Each test ran in headless mode from
+`~/wp-skill`.
+
+| Agent | Loads `AGENTS.md` | Reads a topic file before the action |
+|---|---|---|
+| Claude Code | Yes | Yes (GitHub Enterprise and browser tests) |
+| Codex | Yes | Yes (GitHub Enterprise and browser tests) |
+| Gemini CLI | Not verified: the free tier no longer accepts this client | Not verified |
+| opencode | Not verified: no API key | Not verified |
+| Qwen, Goose, Kilo Code | Not verified | Not verified |
+
+When the work folder is this repo, Claude Code and Codex load `AGENTS.md` two
+times: one time as the global file and one time as the project file. In other
+folders, they load it one time.
+
 ## Edit
 
-Edit `AGENTS.md` in this repository, then commit. Every agent sees the change.
+1. Edit `AGENTS.md` or a file in `topics/`.
+2. To add a topic, add the file and a row in the table in `AGENTS.md`. Use the
+   absolute path.
+3. Run `./check.sh`. It finds broken links and topic files that do not exist.
+4. Commit. Every agent sees the change.
 
 ## Recover
 
