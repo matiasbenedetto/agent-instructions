@@ -86,4 +86,7 @@ Two facts apply at all times:
 
 If you cannot read a topic file, stop and tell me. Do not guess its rules.
 
+The next line is an import for Claude Code only. Only Claude Code has the RTK
+hook. If you are a different agent, do not read the file and do not use `rtk`.
+
 @/home/matias/.claude/RTK.md
