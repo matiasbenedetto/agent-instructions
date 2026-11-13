@@ -77,6 +77,7 @@ session. Do not work from memory of an earlier session.
 | Review a PR, or "do review rounds" | `/home/matias/agent-instructions/topics/pr-review-rounds.md` |
 | Open a PR, or push a commit to a PR, when the change can change what a user sees | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
 | Do any task in a web browser | `/home/matias/agent-instructions/topics/browser-work.md` |
+| Create a site on WordPress.com to test or review a change | `/home/matias/agent-instructions/topics/wpcom-site-setup.md` |
 
 Two facts apply at all times:
 

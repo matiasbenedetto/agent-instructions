@@ -34,6 +34,7 @@ not load it.
 | `topics/pr-review-rounds.md` | PR review rounds |
 | `topics/ui-screenshots.md` | Before and after screenshots in PRs |
 | `topics/browser-work.md` | Browser tasks |
+| `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
 
 The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
 `@` imports. This is correct, because only Claude Code has the RTK hook. Other
