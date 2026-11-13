@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Check that each agent link points to ~/AGENTS.md, that ~/AGENTS.md points
+# to this repo, and that AGENTS.md has no uncommitted change.
+# Exit code 0 means that all checks pass.
+
+set -u
+repo="$(cd "$(dirname "$0")" && pwd)"
+status=0
+
+links=(
+	"$HOME/.claude/CLAUDE.md"
+	"$HOME/.codex/AGENTS.md"
+	"$HOME/.gemini/GEMINI.md"
+	"$HOME/.qwen/QWEN.md"
+	"$HOME/.config/opencode/AGENTS.md"
+	"$HOME/.config/goose/.goosehints"
+	"$HOME/.kilocode/rules/claude-global.md"
+)
+
+check_link() {
+	local path="$1" want="$2"
+	if [ -L "$path" ]; then
+		local got
+		got="$(readlink "$path")"
+		if [ "$got" = "$want" ]; then
+			echo "ok       $path"
+		else
+			echo "WRONG    $path -> $got (expected $want)"
+			status=1
+		fi
+	elif [ -e "$path" ]; then
+		echo "REPLACED $path is a regular file, not a link"
+		status=1
+	else
+		echo "MISSING  $path"
+		status=1
+	fi
+}
+
+check_link "$HOME/AGENTS.md" "$repo/AGENTS.md"
+for l in "${links[@]}"; do
+	check_link "$l" "$HOME/AGENTS.md"
+done
+
+# Each topic file named in AGENTS.md must exist.
+while IFS= read -r topic; do
+	if [ -f "$topic" ]; then
+		echo "ok       $topic"
+	else
+		echo "MISSING  $topic (named in AGENTS.md)"
+		status=1
+	fi
+done < <(grep -o "$repo/topics/[A-Za-z0-9._-]*\.md" "$repo/AGENTS.md" | sort -u)
+
+if ! git -C "$repo" diff --quiet; then
+	echo "CHANGED  the repo has uncommitted changes:"
+	git -C "$repo" diff --stat
+	status=1
+fi
+
+exit "$status"

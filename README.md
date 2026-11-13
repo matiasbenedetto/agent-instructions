@@ -26,11 +26,40 @@ Edit `AGENTS.md` in this repository, then commit. Every agent sees the change.
 
 Some installers write through the symlinks and replace the file. For example,
 `rtk init -g --gemini` overwrites `~/.gemini/GEMINI.md` and destroys the target.
-To restore the file, run:
+Other installers replace a link with a regular file.
+
+To find the problem, run:
 
 ```bash
-cd ~/agent-instructions && git checkout AGENTS.md
+~/agent-instructions/check.sh
 ```
+
+Caution: `git checkout` deletes uncommitted edits. Save the current file first.
+
+1. Look at the change:
+
+   ```bash
+   cd ~/agent-instructions && git diff
+   ```
+
+2. Save the current state in a stash. The stash keeps your edits and the
+   installer text:
+
+   ```bash
+   git stash push -m "before restore $(date -I)"
+   ```
+
+3. Copy back any edits that you want to keep. To see the stash, run
+   `git stash show -p stash@{0}`.
+4. If `check.sh` reports `REPLACED`, move the regular file to a backup and
+   make the link again:
+
+   ```bash
+   mv ~/.gemini/GEMINI.md ~/.gemini/GEMINI.md.bak
+   ln -s ~/AGENTS.md ~/.gemini/GEMINI.md
+   ```
+
+5. Run `check.sh` again.
 
 ## New agent
 
