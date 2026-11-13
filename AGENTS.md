@@ -64,230 +64,26 @@ must, when you:
 Never drop a hedge or a condition to obey a word limit. Split the sentence
 first. If a split loses the meaning, keep the long sentence.
 
-# Automattic GitHub Enterprise (github.a8c.com)
+# Topic files
 
-Repos with an `origin` on `github.a8c.com` need two different network paths.
+The rules for each topic are in a separate file. Read the file before the
+action in its condition, and obey it like this file. Read it again in each new
+session. Do not work from memory of an earlier session.
 
-- **git** works with no setup. `~/.ssh/config` sends SSH through
-  `ProxyJump proxy.automattic.com`. Clone, fetch, pull, and push all work.
-- **The HTTPS API needs the proxy.** Port 443 on `github.a8c.com` has no direct
-  route, so `gh` and `curl` time out after about 8 seconds.
+| Condition: before you... | Read |
+|---|---|
+| Run `gh`, `curl`, or an API call to `github.a8c.com`, or work in a repo with an `origin` on `github.a8c.com` | `/home/matias/agent-instructions/topics/github-enterprise.md` |
+| Run `ssh wpcom-sandbox`, or work on wpcom code or "the wpcom checkout" | `/home/matias/agent-instructions/topics/wpcom-sandbox.md` |
+| Review a PR, or "do review rounds" | `/home/matias/agent-instructions/topics/pr-review-rounds.md` |
+| Open a PR, or push a commit to a PR, when the change can change what a user sees | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
+| Do any task in a web browser | `/home/matias/agent-instructions/topics/browser-work.md` |
 
-There is no VPN. `proxya8c` is the only way in.
+Two facts apply at all times:
 
-## Symptom
+- The HTTPS API of `github.a8c.com` needs `proxya8c`. git over SSH works with
+  no setup.
+- The wpcom codebase is only on my wpcom sandbox. There is no local clone.
 
-`gh pr create`, `gh pr list`, or `gh api` stops and reports a timeout. `curl`
-returns `HTTP 000` and exit code 28. The cause is the network, not `gh` auth:
-`~/.config/gh/hosts.yml` already holds a token for `github.a8c.com`.
-
-## Fix
-
-Step 1. Check that `proxya8c` runs. It opens a SOCKS5 proxy on port 8080.
-
-```bash
-ss -ltn | grep :8080
-```
-
-If the port is free, ask me to run `proxya8c` in a terminal. The command runs
-in the foreground, needs sudo, and needs a YubiKey touch. Do not start it
-yourself.
-
-Step 2. Send `gh` through that proxy.
-
-```bash
-HTTPS_PROXY=socks5h://127.0.0.1:8080 GH_HOST=github.a8c.com \
-    gh pr list --repo Automattic/site-builder-engine
-```
-
-Use `socks5h`, not `socks5`. The `h` makes the proxy resolve the hostname.
-
-## Why step 2 is necessary
-
-`proxya8c` also sets up transparent routing with redsocks and iptables, but it
-redirects only the IPs in `SANDBOX_IPS` in
-`~/.config/proxya8c/transparent-up.sh`. That list holds the wpcom sandbox and
-langfuse. It does not hold `github.a8c.com` (192.0.80.209), so traffic to
-GitHub Enterprise stays on the direct route and times out.
-
-To drop step 2 for good, add `192.0.80.209 # github.a8c.com` to `SANDBOX_IPS`
-and start `proxya8c` again. Ask me first, because the edit needs sudo to apply.
-
-## Rules for the agent
-
-1. Set `HTTPS_PROXY` for the `gh` command only. Do not export it for the whole
-   session, because it also sends github.com traffic through the proxy.
-2. Do not open your own tunnel with `ssh -D`. `proxy.automattic.com` uses
-   `ControlPersist`, so a second tunnel attaches to the running `proxya8c`
-   connection and only adds a duplicate port.
-3. Do not report "no access to the repo" when only `gh` fails. Say that the
-   HTTPS API needs `proxya8c` and that git still works.
-4. Some skills use `proxychains4 -f ~/.proxychains.conf gh ...`. That file
-   does not exist here. Use the `HTTPS_PROXY` form from step 2.
-
-# wpcom codebase (sandbox only)
-
-The wpcom codebase is only on my wpcom sandbox. There is no local clone, and
-you cannot make one. When a skill or a document says "the wpcom checkout",
-it means the code on the sandbox.
-
-- Connect with `ssh wpcom-sandbox`. The host entry is in `~/.ssh/config`.
-- The checkout root is `/home/wpcom/public_html`, a git repo on `trunk`.
-  The SSH user is `wpdev`, and `$HOME` is `/home/wpcom`. The path
-  `/home/wpdev/public_html` links to the same folder.
-- The connection needs `proxya8c`. Check port 8080 first, as in the
-  GitHub Enterprise section.
-- The key is on a YubiKey. If `ssh` stops with no output, ask me to touch the
-  YubiKey or to open the connection in a terminal. `ControlPersist yes` keeps
-  the connection open after that, with no time limit.
-- `~/.ssh/ssh-master-guard` lets only one process open the connection, so
-  parallel agents ask for one touch. After a failed touch, `ssh` fails at
-  once for 5 minutes with "ssh-master-guard: ... failed". Do not retry in a
-  loop. Ask me to touch the YubiKey, then run
-  `rm ~/.ssh/master-guard/*.failed`. The sandbox has the same guard for
-  `git@github.a8c.com`.
-- Run reads, `grep`, `git log`, and tests on the sandbox through `ssh`.
-  Do not copy the codebase to this computer.
-- The repo skills (`wpcom-mcp-ability`, `ability-descriptions`,
-  `writing-tests`, `run-tests`) are in
-  `/home/wpcom/public_html/.agents/skills/`. Read them there with `ssh`.
-- When the sandbox is not available, use CI as the test runner, and tell me
-  which build and which commit it ran.
-
-# PR review rounds
-
-When I ask you to review a PR, or to "do review rounds", do the steps below
-in a loop. One pass through all the steps is one round.
-
-## Steps in one round
-
-1. Update the PR branch.
-   - Find the base branch with `gh pr view --json baseRefName`. Do not assume
-     `trunk` or `main`.
-   - Fetch the remote, then merge the base branch into the PR branch.
-   - Use a rebase only when the repo or the PR already uses rebases.
-   - Resolve conflicts, run the tests, and push.
-   - Do not force-push unless I approve it first.
-2. Collect all open feedback.
-   - Read all PR comments, review comments, and unresolved review threads.
-   - Include the comments from other people and from bots, not only yours.
-   - Read the CI results and include each failed check as a finding.
-3. Review the full diff against the base branch as carefully as possible.
-   - Read the changed code and the code that calls it, not only the diff lines.
-   - Look for bugs, edge cases, security problems, missing tests, and
-     regressions. Then look at clarity and the conventions of the repo.
-   - Give each finding a number, a severity, a `file:line`, the problem, and
-     a proposed fix.
-4. Post the findings as one PR comment.
-   - Start the comment with the round number, for example "Review round 2".
-   - If there are no findings, post that result too.
-5. Validate each finding before you change code.
-   - Read the code again and, if possible, write a test that shows the problem.
-   - Mark a finding as "not valid" when it is wrong, and give the reason.
-   - If a fix needs a product or design decision, ask me. Do not guess.
-6. Fix the valid findings.
-   - Make small commits. Put the finding number in each commit message.
-   - Run the tests and the linters before you push.
-7. Post a second PR comment that explains the fixes.
-   - For each finding, give the result: "fixed" with the commit SHA, "not
-     valid" with the reason, or "deferred" with the reason.
-   - Reply in each review thread that you addressed, and resolve the thread
-     when the fix is in the branch.
-   - If a fix changes the UI, add new "before" and "after" screenshots. See
-     the "Screenshots for UI changes" section.
-8. Start the next round at step 1.
-
-## When to stop
-
-Stop the loop only when all of these conditions are true:
-
-- The last review round found no new findings.
-- All the feedback from me, from other people, and from bots has a reply,
-  and each valid item has a fix.
-- The CI checks pass.
-- If the PR changes the UI, the PR has screenshots of the latest version.
-
-If the findings do not decrease after three rounds, stop and tell me why.
-
-## Rules
-
-- Do not merge the PR and do not approve it unless I ask.
-- Do not mark a finding as fixed until the fix is pushed.
-- Do not hide or delete the comments of other people.
-- For repos on `github.a8c.com`, run `gh` through the proxy. See the
-  GitHub Enterprise section.
-- At the end, give me a summary: the number of rounds, the findings that you
-  fixed, the findings that you rejected, and the items that wait for me.
-
-# Screenshots for UI changes
-
-When a PR changes something that a user can see, post "before" and "after"
-screenshots in the PR. This applies when you open a PR, and when a later
-commit changes the UI again.
-
-## What counts as a UI change
-
-- Changes to markup, components, templates, CSS, themes, or design tokens.
-- Changes to text, labels, icons, images, or layout that a user sees.
-- Changes to states that a user sees: empty, load, error, hover, focus,
-  disabled, or open.
-- Changes to logic that change what the UI shows, even if no UI file changes.
-
-## Steps
-
-1. Take the "before" screenshots from the base branch, not from memory.
-   - Use the same page, data, user, viewport, and theme for "before" and
-     "after".
-2. Take the "after" screenshots from the PR branch.
-3. Show each changed state. Include the mobile width when the layout is
-   responsive, and the dark mode when the app supports it.
-4. Crop each screenshot to the changed area. Add one full-page screenshot
-   when the change affects the layout of the page.
-5. Post the screenshots in a table with a "Before" column and an "After"
-   column. Put a one-line caption on each row.
-6. If the change is an animation or an interaction, add a short video or a
-   GIF.
-
-## Rules
-
-- When a project skill or a project document tells how to take screenshots
-  (for example, `verify-wp-env-change`), use it.
-- Remove private data from screenshots: emails, tokens, and real customer data.
-- Do not post screenshots that show an old version of the code. Take new
-  screenshots after each commit that changes the UI.
-- `gh` cannot attach an image to a comment. If you cannot upload the images,
-  save them to files and give me the paths. Then I will add them to the PR.
-- Do not commit screenshots to the repo unless the repo already does this.
-- If you cannot run the app to take a screenshot, tell me. Do not skip this
-  step without a report.
-
-# Browser work
-
-Use my main Chromium for all browser work. I am logged in there to
-WordPress.com, GitHub, and github.a8c.com.
-
-- In a terminal session, use the Claude in Chrome tools
-  (`mcp__claude-in-chrome__*`).
-- A T3 session does not get those tools. Start a child Claude Code process
-  that has them:
-
-  ```bash
-  echo "<task>" | claude -p --chrome --allowedTools "mcp__claude-in-chrome__*"
-  ```
-
-- Send the prompt on stdin. `--allowedTools` takes the arguments that
-  follow it, so a prompt argument after it gets lost.
-- Do not use the T3 preview browser or `chrome-devtools` for a site that
-  needs my login. They open a profile with no login.
-- Do not ask me to do browser steps by hand.
-- Give the child hard limits in its prompt:
-  - Do not type a password, a 2FA code, or a passkey. Stop and report the
-    login screen.
-  - Do not pay, buy, or change a plan.
-  - Do not submit a form that another tool must do.
-- The child saves screenshots as JPEG files in its own folder. Ask it to
-  convert each one to PNG at a path that you give.
-- To put an image in a PR, ask the child to upload the file into a GitHub
-  comment box, report the image markdown, and clear the box without a post.
+If you cannot read a topic file, stop and tell me. Do not guess its rules.
 
 @/home/matias/.claude/RTK.md
