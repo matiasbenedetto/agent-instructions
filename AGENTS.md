@@ -138,8 +138,14 @@ it means the code on the sandbox.
 - The connection needs `proxya8c`. Check port 8080 first, as in the
   GitHub Enterprise section.
 - The key is on a YubiKey. If `ssh` stops with no output, ask me to touch the
-  YubiKey or to open the connection in a terminal. `ControlPersist 8h` keeps
-  the connection open after that.
+  YubiKey or to open the connection in a terminal. `ControlPersist yes` keeps
+  the connection open after that, with no time limit.
+- `~/.ssh/ssh-master-guard` lets only one process open the connection, so
+  parallel agents ask for one touch. After a failed touch, `ssh` fails at
+  once for 5 minutes with "ssh-master-guard: ... failed". Do not retry in a
+  loop. Ask me to touch the YubiKey, then run
+  `rm ~/.ssh/master-guard/*.failed`. The sandbox has the same guard for
+  `git@github.a8c.com`.
 - Run reads, `grep`, `git log`, and tests on the sandbox through `ssh`.
   Do not copy the codebase to this computer.
 - The repo skills (`wpcom-mcp-ability`, `ability-descriptions`,
