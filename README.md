@@ -32,8 +32,9 @@ not load it.
 | `topics/github-enterprise.md` | `gh` and API calls to `github.a8c.com` |
 | `topics/wpcom-sandbox.md` | The wpcom sandbox and its `ssh` connection |
 | `topics/pr-review-rounds.md` | PR review rounds |
-| `topics/ui-screenshots.md` | Before and after screenshots in PRs |
+| `topics/ui-screenshots.md` | Screenshots and videos as test evidence |
 | `topics/browser-work.md` | Browser tasks |
+| `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
 
 The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
 `@` imports. This is correct, because only Claude Code has the RTK hook. Other

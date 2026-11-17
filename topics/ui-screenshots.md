@@ -1,8 +1,12 @@
-# Screenshots for UI changes
+# Screenshots and videos as evidence
 
 When a PR changes something that a user can see, post "before" and "after"
 screenshots in the PR. This applies when you open a PR, and when a later
 commit changes the UI again.
+
+The sections from "What counts as a UI change" to "Rules" are for screenshots
+in a PR. The section "Videos and terminal recordings" applies to all test
+evidence, in a PR or not.
 
 ## What counts as a UI change
 
@@ -39,3 +43,78 @@ commit changes the UI again.
 - Do not commit screenshots to the repo unless the repo already does this.
 - If you cannot run the app to take a screenshot, tell me. Do not skip this
   step without a report.
+
+## Videos and terminal recordings
+
+Record a video when I ask for one, or when step 6 applies.
+
+### Tools
+
+These tools are installed on this computer (checked on 2026-11-17):
+
+| Tool | Version | Path |
+|---|---|---|
+| `ffmpeg` | 8.0.1 | `/usr/bin/ffmpeg` |
+| `asciinema` | 2.4.0 | `/usr/bin/asciinema` |
+| `agg` | 1.5.0 | `/home/matias/.local/bin/agg` |
+
+`python3-venv` is installed too. Check the tools with
+`command -v ffmpeg asciinema agg`. If one is missing, tell me. Do not
+install system packages yourself.
+
+### Pick the method
+
+- **A web page with no login:** record the T3 preview tab with
+  `preview_recording_start` and `preview_recording_stop`. The result is an
+  MP4 file.
+- **A web page that needs my login:** use the Claude in Chrome child from
+  `/home/matias/agent-instructions/topics/browser-work.md`. Ask it for a GIF.
+- **A terminal program or an agent session:** record the terminal with
+  `asciinema`, then convert the recording to a video:
+
+  ```bash
+  TERM=xterm-256color asciinema rec --overwrite --cols 120 --rows 36 \
+      --idle-time-limit 2 -c "<command>" session.cast < /dev/null
+  agg --font-size 16 session.cast session.gif
+  ffmpeg -y -i session.gif -movflags faststart -pix_fmt yuv420p \
+      -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" session.mp4
+  ```
+
+  `asciinema rec` works in the agent shell, which has no TTY. Set `TERM`,
+  or the recording has no colors. Run a long session with
+  `run_in_background`.
+
+  `asciinema rec` cannot answer a prompt in the recorded program. An
+  interactive Claude Code session shows a folder trust dialog in a folder
+  that the CLI does not trust yet, even when T3 sessions use that folder.
+  Then the session stops. To answer such a dialog, record with the Python
+  `pty` module instead, and write the asciicast v2 format.
+
+### Show how an agent uses a tool
+
+When I ask for a video of the "usage" of an MCP tool or an ability, record
+a real Claude Code session that calls it. A debug client, such as MCP
+Inspector, is not enough. Ask me first if you think that a debug client is
+better.
+
+- Start the session in a folder that Claude Code trusts already, so that no
+  trust dialog stops it.
+- Give it only the server under test: `--mcp-config <file>` and
+  `--strict-mcp-config`.
+- Allow only the tools that the task needs, with `--allowedTools`.
+- Put the prompt first, before all flags. `--allowedTools` and
+  `--mcp-config` take all the arguments that follow them, so a prompt
+  argument after them gets lost. You can also end the list with `--`.
+- Write the prompt as a user writes it. Do not give the steps.
+
+### Rules for a video
+
+- Tell me each part of the video that is not the real product: a helper
+  tool, a client fix, a sandbox step that does the work of a production job,
+  or a cut pause.
+- A video shows all the output, and tokens are part of it. Use tokens that
+  expire soon, or cut them out. Tell me which tokens the video shows.
+- Do not change the code under test while you record. Before you record,
+  write down the commit. If the branch changes during the recording, record
+  again or tell me.
+- Give me the path of the video file. `gh` cannot attach a video.
