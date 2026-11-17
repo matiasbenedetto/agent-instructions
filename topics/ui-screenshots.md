@@ -98,6 +98,9 @@ better.
 - Give it only the server under test: `--mcp-config <file>` and
   `--strict-mcp-config`.
 - Allow only the tools that the task needs, with `--allowedTools`.
+- Put the prompt first, before all flags. `--allowedTools` and
+  `--mcp-config` take all the arguments that follow them, so a prompt
+  argument after them gets lost. You can also end the list with `--`.
 - Write the prompt as a user writes it. Do not give the steps.
 
 ### Rules for a video
