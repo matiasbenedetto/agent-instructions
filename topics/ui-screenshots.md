@@ -4,8 +4,9 @@ When a PR changes something that a user can see, post "before" and "after"
 screenshots in the PR. This applies when you open a PR, and when a later
 commit changes the UI again.
 
-The sections up to "Rules" are for screenshots in a PR. The section "Videos
-and terminal recordings" applies to all test evidence, in a PR or not.
+The sections from "What counts as a UI change" to "Rules" are for screenshots
+in a PR. The section "Videos and terminal recordings" applies to all test
+evidence, in a PR or not.
 
 ## What counts as a UI change
 
