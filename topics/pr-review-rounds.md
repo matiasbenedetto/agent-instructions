@@ -143,8 +143,9 @@ PR if all of these conditions are also true:
 - I am not the author of the PR. Compare the `login` from
   `gh pr view <number> --json author` with the `login` from `gh api user`.
 - No review thread is unresolved.
-- No reviewer has a review with the state `CHANGES_REQUESTED` that is still
-  active. Get the states with `gh pr view <number> --json reviews`.
+- No reviewer has `CHANGES_REQUESTED` as the state of their last review.
+  Get the last review of each reviewer with
+  `gh pr view <number> --json latestReviews`.
 - No finding is "deferred", and no question waits for an answer from me.
 
 To approve, post a review with the event `APPROVE`:
