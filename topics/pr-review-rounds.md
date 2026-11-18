@@ -196,7 +196,8 @@ covers the empty list. The `wpcut` failure is not related to this PR.
 Do not repeat the findings of the earlier rounds.
 
 If one condition is false, do not approve. If I am the author, say nothing
-about the approval. Otherwise, tell me which condition stops the approval.
+about the approval. Otherwise, put the condition that stops the approval in
+the list of items that wait for me. See "Rules" below.
 
 ## Rules
 
