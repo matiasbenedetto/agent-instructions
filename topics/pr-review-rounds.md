@@ -105,7 +105,8 @@ A person reads each comment. Write only what the reader needs to act on.
   When all the checks pass, say nothing about CI.
 - Write about the tests only when they give new information: a check fails,
   you cannot run a test, or you add a test that shows a finding. Then name
-  only that check or that test.
+  only that check or that test. In a PR for the wpcom codebase, do not
+  write about a failed `wpcut` check.
 - Do not write about the base branch when the PR does not need a merge or a
   rebase. Do not write "a rebase is not necessary". Write about it only when
   there is a conflict, or when a change in the base branch breaks the PR.
