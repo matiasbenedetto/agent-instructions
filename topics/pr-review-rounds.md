@@ -202,7 +202,6 @@ the list of items that wait for me. See "Rules" below.
 ## Rules
 
 - Do not merge the PR unless I ask.
-- Do not approve the PR unless "Approve the PR" allows it, or I ask.
 - Do not mark a finding as fixed until the fix is pushed.
 - Do not hide or delete the comments of other people.
 - For repos on `github.a8c.com`, run `gh` through the proxy. See
