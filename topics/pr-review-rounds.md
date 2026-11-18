@@ -157,8 +157,8 @@ gh pr review <number> --approve --body "Approved."
 Keep the body to one line, or leave it empty. Do not repeat the findings of
 the earlier rounds.
 
-If one condition is false, do not approve. Tell me which condition stops the
-approval.
+If one condition is false, do not approve. If I am the author, say nothing
+about the approval. Otherwise, tell me which condition stops the approval.
 
 ## Rules
 
