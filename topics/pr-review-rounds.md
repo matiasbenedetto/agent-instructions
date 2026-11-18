@@ -111,7 +111,7 @@ A person reads each comment. Write only what the reader needs to act on.
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
 - Do not write about the approval, and do not write "I end the review rounds
-  here". Tell me those facts in the chat, not in the PR.
+  here". Report the approval to me in the chat, as "Approve the PR" tells.
 - Do not write about the screenshots when the PR has no UI change. Do not
   write "No UI change, so no screenshots".
 - Do not write about a check that has no result. Write about a problem, a
