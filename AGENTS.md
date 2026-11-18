@@ -64,6 +64,19 @@ must, when you:
 Never drop a hedge or a condition to obey a word limit. Split the sentence
 first. If a split loses the meaning, keep the long sentence.
 
+# Decisions
+
+When I must make a decision, ask me a question with options. I pick one
+option. Obey these rules:
+
+- Give two or more options.
+- Give each option an explanation of what it does and what its result is.
+- Put the recommended option first, and mark it "(Recommended)".
+- Use the question dialog of your tool if it has one, for example
+  `AskUserQuestion`. If not, write the question and a numbered list of options.
+- Ask only about a decision that is mine. If the request, the code, or a
+  clear default gives the answer, use that answer and tell me.
+
 # Topic files
 
 The rules for each topic are in a separate file. Read the file before the
