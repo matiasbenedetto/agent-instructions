@@ -22,9 +22,16 @@ in a loop. One pass through all the steps is one round.
      regressions. Then look at clarity and the conventions of the repo.
    - Give each finding a number, a severity, a `file:line`, the problem, and
      a proposed fix.
-4. Post the findings as one PR comment.
-   - Start the comment with the round number, for example "Review round 2".
-   - If there are no findings, post that result too.
+4. Post the findings as one review.
+   - Write the review in the style of "Comment style" below.
+   - Post each finding that applies to a line in the diff as an inline
+     comment on that line. See "Inline comments" below.
+   - Put the other findings in the review body: findings about the whole PR,
+     and findings about a line that is not in the diff.
+   - Start the review body with the round number in plain text, for example
+     "Round 2: 3 findings, 2 inline." Do not make it a heading.
+   - If there are no findings, post one PR comment with one line, for example
+     "Round 3: no new findings."
 5. Validate each finding before you change code.
    - Read the code again and, if possible, write a test that shows the problem.
    - Mark a finding as "not valid" when it is wrong, and give the reason.
@@ -32,14 +39,89 @@ in a loop. One pass through all the steps is one round.
 6. Fix the valid findings.
    - Make small commits. Put the finding number in each commit message.
    - Run the tests and the linters before you push.
-7. Post a second PR comment that explains the fixes.
-   - For each finding, give the result: "fixed" with the commit SHA, "not
-     valid" with the reason, or "deferred" with the reason.
-   - Reply in each review thread that you addressed, and resolve the thread
-     when the fix is in the branch.
+7. Report the fixes.
+   - For an inline finding, reply in its thread with the result. Resolve the
+     thread when the fix is in the branch.
+   - For the other findings, post one PR comment with the results.
+   - Give each result: "fixed" with the commit SHA, "not valid" with the
+     reason, or "deferred" with the reason.
+   - Keep each result to one line. Add more text only for "not valid" and
+     "deferred".
+   - Reply in each review thread from other people that you addressed, and
+     resolve the thread when the fix is in the branch.
    - If a fix changes the UI, add new "before" and "after" screenshots. See
      `/home/matias/agent-instructions/topics/ui-screenshots.md`.
 8. Start the next round at step 1.
+
+## Inline comments
+
+Post all the inline comments of one round in one review, so that GitHub
+sends one notification. Use the event `COMMENT`. Do not use
+`REQUEST_CHANGES`. Use `APPROVE` only as "Approve the PR" below tells.
+
+```bash
+gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json
+```
+
+`review.json`:
+
+```json
+{
+  "commit_id": "<head SHA>",
+  "event": "COMMENT",
+  "body": "Round 2: 3 findings, 2 inline.\n\n3. **Medium** ...",
+  "comments": [
+    { "path": "src/cache.ts", "line": 48, "side": "RIGHT",
+      "body": "1. **High**: the key ignores `locale`, so two locales share one entry. Add `locale` to the key." }
+  ]
+}
+```
+
+- Use the head SHA of the PR for `commit_id`. Get it with
+  `gh pr view <number> --json headRefOid`.
+- `line` is the line number in the new file. It must be in a hunk of the
+  diff, or GitHub rejects the review. Put a finding for a line outside the
+  diff in the review body.
+- For a finding that covers many lines, add `start_line` and `start_side`.
+- Keep the finding number in each inline comment, so that the commit
+  messages and the results can refer to it.
+- Use a suggestion block for a fix of a few lines.
+- To reply in a thread, use
+  `gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -f body=...`.
+- To resolve a thread, use the GraphQL mutation `resolveReviewThread` with
+  the thread ID. Get the thread IDs from `pullRequest.reviewThreads`.
+
+## Comment style
+
+A person reads each comment. Write only what the reader needs to act on.
+
+- Keep the comment short. Use a list, not a report with sections.
+- Do not use headings in a comment.
+- Do not state what is always true. Each push passes the tests, so do not
+  write "All tests pass" or "CI is green".
+- Write about the tests only when they give new information: a test fails,
+  you cannot run a test, or you add a test that shows a finding.
+- Do not write about the screenshots when the PR has no UI change. Do not
+  write "No UI change, so no screenshots".
+- Do not write about a check that has no result. Write about a problem, a
+  fix, or a question.
+- Do not repeat the PR description or the diff.
+- Put long output, such as a log or a stack trace, in a `<details>` block.
+
+Example of a review body. Findings 1 and 2 are inline comments:
+
+```markdown
+Round 2: 3 findings, 2 inline.
+
+3. **Medium**: the PR adds a cache, but the README still says that each
+   call reads the file. Update the README.
+```
+
+Example of a reply in the thread of finding 1:
+
+```markdown
+Fixed in abc1234. A new test covers two locales.
+```
 
 ## When to stop
 
@@ -53,12 +135,38 @@ Stop the loop only when all of these conditions are true:
 
 If the findings do not decrease after three rounds, stop and tell me why.
 
+## Approve the PR
+
+When the loop stops because all the conditions above are true, approve the
+PR if all of these conditions are also true:
+
+- I am not the author of the PR. Compare the `login` from
+  `gh pr view <number> --json author` with the `login` from `gh api user`.
+- No review thread is unresolved.
+- No reviewer has a review with the state `CHANGES_REQUESTED` that is still
+  active. Get the states with `gh pr view <number> --json reviews`.
+- No finding is "deferred", and no question waits for an answer from me.
+
+To approve, post a review with the event `APPROVE`:
+
+```bash
+gh pr review <number> --approve --body "LGTM."
+```
+
+Keep the body to one line, or leave it empty. Do not repeat the findings of
+the earlier rounds.
+
+If one condition is false, do not approve. Tell me which condition stops the
+approval.
+
 ## Rules
 
-- Do not merge the PR and do not approve it unless I ask.
+- Do not merge the PR unless I ask.
+- Do not approve the PR unless "Approve the PR" allows it, or I ask.
 - Do not mark a finding as fixed until the fix is pushed.
 - Do not hide or delete the comments of other people.
 - For repos on `github.a8c.com`, run `gh` through the proxy. See
   `/home/matias/agent-instructions/topics/github-enterprise.md`.
 - At the end, give me a summary: the number of rounds, the findings that you
-  fixed, the findings that you rejected, and the items that wait for me.
+  fixed, the findings that you rejected, the items that wait for me, and
+  whether you approved the PR.
