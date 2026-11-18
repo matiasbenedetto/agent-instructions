@@ -16,7 +16,8 @@ in a loop. One pass through all the steps is one round.
    - Read all PR comments, review comments, and unresolved review threads.
    - Include the comments from other people and from bots, not only yours.
    - Read the CI results and include each failed check as a finding.
-     Exception: in a wpcom PR, do not include a failed `wpcut` check.
+     Exception: in a PR for the wpcom codebase, do not include a failed
+     `wpcut` check.
 3. Review the full diff against the base branch as carefully as possible.
    - Read the changed code and the code that calls it, not only the diff lines.
    - Look for bugs, edge cases, security problems, missing tests, and
@@ -152,8 +153,8 @@ Stop the loop only when all of these conditions are true:
 - The last review round found no new findings.
 - All the feedback from me, from other people, and from bots has a reply,
   and each valid item has a fix.
-- The CI checks pass. In a wpcom PR, the `wpcut` check can fail. All the
-  other checks must pass.
+- The CI checks pass. In a PR for the wpcom codebase, the `wpcut` check
+  can fail. All the other checks must pass.
 - If the PR changes the UI, the PR has screenshots of the latest version.
 
 If the findings do not decrease after three rounds, stop and tell me why.
