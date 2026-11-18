@@ -151,7 +151,7 @@ PR if all of these conditions are also true:
 To approve, post a review with the event `APPROVE`:
 
 ```bash
-gh pr review <number> --approve --body "LGTM."
+gh pr review <number> --approve --body "Approved."
 ```
 
 Keep the body to one line, or leave it empty. Do not repeat the findings of
