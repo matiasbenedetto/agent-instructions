@@ -16,6 +16,7 @@ in a loop. One pass through all the steps is one round.
    - Read all PR comments, review comments, and unresolved review threads.
    - Include the comments from other people and from bots, not only yours.
    - Read the CI results and include each failed check as a finding.
+     Exception: in a wpcom PR, do not include a failed `wpcut` check.
 3. Review the full diff against the base branch as carefully as possible.
    - Read the changed code and the code that calls it, not only the diff lines.
    - Look for bugs, edge cases, security problems, missing tests, and
@@ -110,8 +111,9 @@ A person reads each comment. Write only what the reader needs to act on.
 - Do not write the head SHA, and do not write "No new commits since round 4".
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
-- Do not write about the approval, and do not write "I end the review rounds
-  here". Report the approval to me in the chat, as "Approve the PR" tells.
+- Do not write about the approval in a round comment, and do not write "I end
+  the review rounds here". The approval review has its own body, as "Approve
+  the PR" tells.
 - Do not write about the screenshots when the PR has no UI change. Do not
   write "No UI change, so no screenshots".
 - Do not write about a check that has no result. Write about a problem, a
@@ -150,7 +152,8 @@ Stop the loop only when all of these conditions are true:
 - The last review round found no new findings.
 - All the feedback from me, from other people, and from bots has a reply,
   and each valid item has a fix.
-- The CI checks pass.
+- The CI checks pass. In a wpcom PR, the `wpcut` check can fail. All the
+  other checks must pass.
 - If the PR changes the UI, the PR has screenshots of the latest version.
 
 If the findings do not decrease after three rounds, stop and tell me why.
@@ -171,11 +174,24 @@ PR if all of these conditions are also true:
 To approve, post a review with the event `APPROVE`:
 
 ```bash
-gh pr review <number> --approve --body "Approved."
+gh pr review <number> --approve --body-file approval.md
 ```
 
-Keep the body to one line, or leave it empty. Do not repeat the findings of
-the earlier rounds.
+In the body, tell in one or two short lines:
+
+1. If the PR is safe to merge now. If it is not, tell what must occur
+   before the merge, for example "Merge after the deploy freeze ends".
+2. Why it is safe to merge: the main reason, for example the risk is low,
+   a test covers the change, or the change is behind a feature flag.
+
+Example of `approval.md`:
+
+```markdown
+Safe to merge. The change only touches the admin view, and the new test
+covers the empty list. The `wpcut` failure is not related to this PR.
+```
+
+Do not repeat the findings of the earlier rounds.
 
 If one condition is false, do not approve. If I am the author, say nothing
 about the approval. Otherwise, tell me which condition stops the approval.
@@ -188,6 +204,8 @@ about the approval. Otherwise, tell me which condition stops the approval.
 - Do not hide or delete the comments of other people.
 - For repos on `github.a8c.com`, run `gh` through the proxy. See
   `/home/matias/agent-instructions/topics/github-enterprise.md`.
-- At the end, give me a summary: the number of rounds, the findings that you
-  fixed, the findings that you rejected, the items that wait for me, and
-  whether you approved the PR.
+- At the end, give me a summary in the chat of two lines or less. Tell
+  what you did, for example the number of rounds and fixes, and whether you
+  approved the PR.
+- After the summary, list each item that waits for me: a decision, or a
+  task that I must do. If no item waits for me, write "Nothing waits for you."
