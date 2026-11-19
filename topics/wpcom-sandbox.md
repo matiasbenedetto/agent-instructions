@@ -24,6 +24,8 @@ it means the code on the sandbox.
 - The repo skills (`wpcom-mcp-ability`, `ability-descriptions`,
   `writing-tests`, `run-tests`) are in
   `/home/wpcom/public_html/.agents/skills/`. Read them there with `ssh`.
+- When the sandbox is not available, use CI as the test runner, and tell me
+  which build and which commit it ran.
 
 ## Repo instruction files
 
@@ -45,18 +47,4 @@ checkout or the worktree on the sandbox, and `<base>` to the base branch.
     <dir> <base> wpcom-sandbox
 ```
 
-Without the script, this command lists the same files:
-
-```bash
-ssh wpcom-sandbox 'cd <dir> && git diff --name-only origin/<base>...HEAD |
-  while read -r f; do d=$(dirname "$f");
-    while [ "$d" != "." ]; do
-      for n in AGENTS.md CLAUDE.md; do [ -f "$d/$n" ] && echo "$d/$n"; done
-      d=$(dirname "$d")
-    done
-  done | sort -u'
-```
-
 Read the files again when a new commit adds a changed file in a new folder.
-- When the sandbox is not available, use CI as the test runner, and tell me
-  which build and which commit it ran.
