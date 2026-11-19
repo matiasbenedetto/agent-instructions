@@ -5,7 +5,8 @@
 #
 # The files are the root AGENTS.md and CLAUDE.md, and each AGENTS.md and
 # CLAUDE.md in a parent folder of a file that the diff
-# origin/<base>...HEAD changes. Give an ssh host when the checkout is on
+# origin/<base>...HEAD changes. For a renamed file, both the old and the new
+# folder count. Give an ssh host when the checkout is on
 # another computer, for example wpcom-sandbox. With --list, the script prints
 # only the paths.
 
@@ -24,13 +25,22 @@ dir="${args[0]}" base="${args[1]}" host="${args[2]:-}"
 
 # This part runs in the checkout, on this computer or on the ssh host.
 remote='
+set -o pipefail
 cd "$1" || exit 1
 base="$2" list="$3"
+if ! git rev-parse --verify -q "origin/$base^{commit}" >/dev/null; then
+	echo "repo-instructions.sh: origin/$base does not exist in $1. Fetch it first." >&2
+	exit 1
+fi
+# --no-renames lists the old and the new path of a renamed file.
+# core.quotePath=false keeps non-ASCII paths as they are.
+changed=$(git -c core.quotePath=false diff --name-only --no-renames "origin/$base...HEAD") || exit 1
 {
 	for n in AGENTS.md CLAUDE.md; do
 		if [ -f "$n" ]; then echo "$n"; fi
 	done
-	git diff --name-only "origin/$base...HEAD" | while read -r f; do
+	printf "%s\n" "$changed" | while read -r f; do
+		if [ -z "$f" ]; then continue; fi
 		d=$(dirname "$f")
 		while [ "$d" != "." ]; do
 			for n in AGENTS.md CLAUDE.md; do
