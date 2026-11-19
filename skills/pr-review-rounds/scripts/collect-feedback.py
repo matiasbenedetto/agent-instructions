@@ -61,8 +61,9 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
       reviewThreads(first: 50, after: $after) {
         pageInfo { hasNextPage endCursor }
         nodes {
-          id isResolved isOutdated path line
+          id isResolved isOutdated path line originalLine
           comments(first: 100) {
+            totalCount
             nodes { databaseId author { login } createdAt body }
           }
         }
@@ -137,9 +138,15 @@ def main():
         n += 1
         comments = t["comments"]["nodes"]
         first = comments[0] if comments else {}
-        print(f"\nT{n}. {t['path']}:{t['line']}"
+        # An outdated thread has no line in the current diff.
+        line = t["line"] or f"{t['originalLine']} (old line)"
+        print(f"\nT{n}. {t['path']}:{line}"
               f"{' (outdated)' if t['isOutdated'] else ''}, "
               f"thread id {t['id']}, first comment id {first.get('databaseId')}")
+        total = t["comments"]["totalCount"]
+        if total > len(comments):
+            print(f"  Only the first {len(comments)} of {total} comments are "
+                  f"shown. Read the thread on GitHub.")
         for c in comments:
             login = (c.get("author") or {}).get("login", "?")
             print(f"  - {who(login)}, {c['createdAt']}, id {c['databaseId']}:")
@@ -160,23 +167,43 @@ def main():
         print("\nNo PR comment.")
     print()
 
-    print(f"## X: checks on {head[:11]} that did not pass")
-    bad = []
-    status = gh(host, ["api", f"{repo}/commits/{head}/status"], check=False)
-    if status:
-        for s in json.loads(status).get("statuses", []):
-            if s["state"] != "success":
-                bad.append(f"{s['context']}: {s['state']}. "
-                           f"{s.get('description') or ''} {s.get('target_url') or ''}")
-    runs = gh(host, ["api", f"{repo}/commits/{head}/check-runs"], check=False)
-    if runs:
-        for c in json.loads(runs).get("check_runs", []):
-            if c.get("conclusion") not in ("success", "neutral", "skipped"):
-                bad.append(f"{c['name']}: {c.get('conclusion') or c['status']}. "
-                           f"{c.get('html_url') or ''}")
+    print(f"## X: checks on {head[:11]}")
+    # gh() stops the script when a call fails, so a failed call never
+    # shows as "All checks pass".
+    failed, running, passed = [], [], 0
+    for page in json.loads(gh(host, ["api", "--paginate", "--slurp",
+                                     f"{repo}/commits/{head}/status?per_page=100"])):
+        for s in page.get("statuses", []):
+            line = (f"{s['context']}: {s['state']}. {s.get('description') or ''} "
+                    f"{s.get('target_url') or ''}").strip()
+            if s["state"] == "success":
+                passed += 1
+            elif s["state"] == "pending":
+                running.append(line)
+            else:
+                failed.append(line)
+    for page in json.loads(gh(host, ["api", "--paginate", "--slurp",
+                                     f"{repo}/commits/{head}/check-runs?per_page=100"])):
+        for c in page.get("check_runs", []):
+            line = (f"{c['name']}: {c.get('conclusion') or c['status']}. "
+                    f"{c.get('html_url') or ''}").strip()
+            if c["status"] != "completed":
+                running.append(line)
+            elif c.get("conclusion") in ("success", "neutral", "skipped"):
+                passed += 1
+            else:
+                failed.append(line)
     print()
-    print("\n".join(f"- {line.strip()}" for line in bad) if bad
-          else "All checks pass.")
+    if not (failed or running or passed):
+        print("No checks.")
+    for line in failed:
+        print(f"- FAILED {line}")
+    for line in running:
+        print(f"- RUNNING {line}")
+    if passed and not (failed or running):
+        print(f"All {passed} checks pass.")
+    elif passed:
+        print(f"{passed} other checks pass.")
 
 
 if __name__ == "__main__":
