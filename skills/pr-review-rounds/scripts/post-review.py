@@ -4,7 +4,8 @@
 Usage: post-review.py <PR URL> <findings.json> [--dry-run]
 
 findings.json:
-  {"round": 2, "findings": [
+  {"round": 2, "note": "optional, only for a round with no findings",
+   "findings": [
      {"n": 1, "severity": "High", "path": "a.php", "line": 48, "body": "..."},
      {"n": 2, "severity": "Low", "path": "a.php", "start_line": 10, "line": 14, "body": "..."},
      {"n": 3, "severity": "Medium", "body": "..."}]}
@@ -59,6 +60,25 @@ def diff_lines(files):
     return out
 
 
+def check(findings):
+    """Stop with a clear message when a finding has bad fields."""
+    for f in findings:
+        n = f.get("n")
+        if not isinstance(n, int) or not f.get("severity") or not f.get("body"):
+            sys.exit(f"Each finding needs an integer n, a severity and a body: {f}")
+        for key in ("line", "start_line"):
+            v = f.get(key)
+            if v is not None and (type(v) is not int or v < 1):
+                sys.exit(f"Finding {n}: {key} must be a positive integer.")
+        if f.get("start_line") is not None:
+            if f.get("line") is None:
+                sys.exit(f"Finding {n}: start_line needs a line.")
+            if f["start_line"] > f["line"]:
+                sys.exit(f"Finding {n}: start_line is after line.")
+        if f.get("line") is not None and not f.get("path"):
+            sys.exit(f"Finding {n}: line needs a path.")
+
+
 def text(f):
     return f"{f['n']}. **{f['severity']}**: {f['body'].strip()}"
 
@@ -71,12 +91,19 @@ def main():
     host, owner, name, number = parse_url(args[0])
     with open(args[1]) as fh:
         data = json.load(fh)
-    rnd = data["round"]
-    findings = sorted(data.get("findings", []), key=lambda f: f["n"])
+    rnd = data.get("round")
+    if type(rnd) is not int or rnd < 1:
+        sys.exit("The findings file needs \"round\": a positive integer.")
+    findings = data.get("findings", [])
+    check(findings)
+    findings.sort(key=lambda f: f["n"])
     repo = f"repos/{owner}/{name}"
 
     if not findings:
         body = f"Round {rnd}: no new findings."
+        if data.get("note"):
+            # Only when a person waits for an answer. See comment-style.md.
+            body += f"\n\n{data['note'].strip()}"
         if dry:
             print(f"PR comment:\n{body}")
             return
