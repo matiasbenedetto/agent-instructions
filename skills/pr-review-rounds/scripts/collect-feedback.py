@@ -111,6 +111,22 @@ def main():
     print(f"State: {pr['state']}{' (merged)' if pr.get('merged_at') else ''}. "
           f"Author: {pr['user']['login']}. You: {me}.")
     print(f"Head: {head}. Base: {pr['base']['ref']}.")
+    # GitHub computes mergeability after a push. null means "not known yet".
+    mergeable = {True: "yes", False: "NO, the PR has a conflict",
+                 None: "not known yet, run the script again later"}[pr.get("mergeable")]
+    if pr["state"] == "open":
+        print(f"Mergeable: {mergeable} (state: {pr.get('mergeable_state', '?')}).")
+    base_ref = pr["base"]["ref"]
+    if base_ref != pr["base"]["repo"]["default_branch"]:
+        # A stacked PR: its base branch is the head branch of another PR.
+        base_prs = json.loads(gh(host, [
+            "api", f"{repo}/pulls?state=all&head={owner}:{base_ref}"]))
+        for b in base_prs:
+            state = "merged" if b.get("merged_at") else b["state"]
+            print(f"Base PR: #{b['number']} ({state}) {b['html_url']}. "
+                  f"See \"Stacked PRs\" in SKILL.md.")
+        if not base_prs:
+            print(f"Base PR: none found for the branch {base_ref}.")
     print()
 
     print("## R: review bodies")
