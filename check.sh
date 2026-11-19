@@ -50,7 +50,17 @@ while IFS= read -r topic; do
 		echo "MISSING  $topic (named in AGENTS.md)"
 		status=1
 	fi
-done < <(grep -o "$repo/topics/[A-Za-z0-9._-]*\.md" "$repo/AGENTS.md" | sort -u)
+done < <(grep -oE "$repo/(topics/[A-Za-z0-9._-]+|skills/[A-Za-z0-9._-]+/SKILL)\.md" "$repo/AGENTS.md" | sort -u)
+
+# Each skill in this repo must have a link in each skill folder of an agent.
+for skill in "$repo"/skills/*/; do
+	# With no skill, the glob stays as the text "skills/*/".
+	[ -d "$skill" ] || continue
+	skill="${skill%/}"
+	for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+		check_link "$dir/$(basename "$skill")" "$skill"
+	done
+done
 
 if ! git -C "$repo" diff --quiet; then
 	echo "CHANGED  the repo has uncommitted changes:"
