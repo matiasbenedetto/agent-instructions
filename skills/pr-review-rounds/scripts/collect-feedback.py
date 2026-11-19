@@ -119,14 +119,32 @@ def main():
     base_ref = pr["base"]["ref"]
     if base_ref != pr["base"]["repo"]["default_branch"]:
         # A stacked PR: its base branch is the head branch of another PR.
-        base_prs = json.loads(gh(host, [
-            "api", f"{repo}/pulls?state=all&head={owner}:{base_ref}"]))
-        for b in base_prs:
-            state = "merged" if b.get("merged_at") else b["state"]
-            print(f"Base PR: #{b['number']} ({state}) {b['html_url']}. "
-                  f"See \"Stacked PRs\" in SKILL.md.")
-        if not base_prs:
-            print(f"Base PR: none found for the branch {base_ref}.")
+        # -f with GET makes gh encode the branch name in the query.
+        found = gh(host, ["api", "-X", "GET", f"{repo}/pulls",
+                          "-f", "state=all", "-f", f"head={owner}:{base_ref}",
+                          "-f", "per_page=100"], check=False)
+        if found is None:
+            print("Base PR: the lookup failed. Find the base PR by hand.")
+        else:
+            prs = [b for b in json.loads(found)
+                   if b["head"]["ref"] == base_ref]
+            opened = [b for b in prs if b["state"] == "open"]
+            merged = sorted((b for b in prs if b.get("merged_at")),
+                            key=lambda b: b["merged_at"], reverse=True)
+            closed = [b for b in prs if b not in opened and b not in merged]
+            # Show the open PRs. Without one, show the newest merged PR.
+            for b in opened or merged[:1] or closed[:1]:
+                state = ("merged" if b.get("merged_at")
+                         else "open" if b["state"] == "open"
+                         else "closed, not merged")
+                print(f"Base PR: #{b['number']} ({state}) {b['html_url']} "
+                      f"{b['base']['ref']} <- {base_ref}. "
+                      f"See \"Stacked PRs\" in SKILL.md.")
+            if len(opened) > 1:
+                print("More than one open PR uses this base branch as its "
+                      "head. Ask the user if the PR is stacked.")
+            if not prs:
+                print(f"Base PR: none found for the branch {base_ref}.")
     print()
 
     print("## R: review bodies")
