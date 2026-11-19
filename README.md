@@ -52,7 +52,8 @@ Claude Code and Codex find the skill through these links:
 ~/.agents/skills/pr-review-rounds ─┘
 ```
 
-`./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists.
+`./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists, and
+that each skill has both links.
 
 ## RTK import
 

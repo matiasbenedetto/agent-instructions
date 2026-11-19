@@ -8,14 +8,17 @@ description: Do PR review rounds in a loop - collect all feedback, review the di
 Do the steps below in a loop. One pass through all the steps is one round.
 
 The scripts are in the `scripts/` folder next to this file. Run them with
-their absolute path. They send `gh` through the proxy for `github.a8c.com`,
-so read `/home/matias/agent-instructions/topics/github-enterprise.md` first
-and check that `proxya8c` runs.
+their absolute path. They send `gh` through the proxy for `github.a8c.com`.
+
+For a repo on `github.a8c.com`, read
+`/home/matias/agent-instructions/topics/github-enterprise.md` first, and check
+that `proxya8c` runs. Run each `gh` command that you type yourself through
+the proxy too, for example the replies, the resolves, and the approval.
 
 | Script | What it does |
 |---|---|
-| `scripts/collect-feedback.py <PR URL>` | Prints all the feedback as one list: review bodies, unresolved threads, PR comments, and checks that did not pass. |
-| `scripts/repo-instructions.sh <dir> <base> [ssh host]` | Prints each `AGENTS.md` and `CLAUDE.md` that applies to the diff. |
+| `scripts/collect-feedback.py <PR URL>` | Prints all the feedback as one list: review bodies, unresolved threads, PR comments, and the checks: failed, running, and passed. |
+| `scripts/repo-instructions.sh <dir> <base> [ssh host] [--list]` | Prints each `AGENTS.md` and `CLAUDE.md` that applies to the diff. With `--list`, it prints only the paths. |
 | `scripts/post-review.py <PR URL> <findings.json> [--dry-run]` | Posts the findings of a round as one review. Moves a finding that is not on a diff line to the review body. |
 
 ## Steps in one round
@@ -95,6 +98,7 @@ and check that `proxya8c` runs.
 ```json
 {
   "round": 2,
+  "note": "",
   "findings": [
     { "n": 1, "severity": "High", "path": "src/cache.ts", "line": 48,
       "body": "the key ignores `locale`, so two locales share one entry. Add `locale` to the key." },
@@ -108,7 +112,11 @@ and check that `proxya8c` runs.
 
 - A finding with `path` and `line` becomes an inline comment, if the line is
   in a hunk of the diff. Otherwise the script puts it in the review body.
-- `line` is the line number in the new file.
+- `line` is the line number in the new file. The script supports only lines
+  of the new file, so a finding on a deleted line goes to the review body.
+- `note` is optional. The script adds it to the "no new findings" comment.
+  Use it only when a person waits for an answer. See
+  `references/comment-style.md`.
 - The script adds the number and the severity: `1. **High**: ...`.
 - Use a suggestion block in `body` for a fix of a few lines.
 - Run with `--dry-run` first to see the review before you post it.
