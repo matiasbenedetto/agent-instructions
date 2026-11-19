@@ -24,5 +24,39 @@ it means the code on the sandbox.
 - The repo skills (`wpcom-mcp-ability`, `ability-descriptions`,
   `writing-tests`, `run-tests`) are in
   `/home/wpcom/public_html/.agents/skills/`. Read them there with `ssh`.
+
+## Repo instruction files
+
+Your agent does not load the instruction files of the repo, because the code
+is not on this computer. The repo has many of them, for example
+`wp-content/mu-plugins/wpcom-mcp/AGENTS.md` and
+`bin/tests/isolated/suites/wpcom-mcp-core/AGENTS.md`.
+
+Before you review or edit code, read these files in full with `ssh`:
+
+1. The root `AGENTS.md`.
+2. Each `AGENTS.md` and `CLAUDE.md` in a parent folder of a changed file.
+
+This script prints the files for the diff of a branch. Set `<dir>` to the
+checkout or the worktree on the sandbox, and `<base>` to the base branch.
+
+```bash
+/home/matias/agent-instructions/skills/pr-review-rounds/scripts/repo-instructions.sh \
+    <dir> <base> wpcom-sandbox
+```
+
+Without the script, this command lists the same files:
+
+```bash
+ssh wpcom-sandbox 'cd <dir> && git diff --name-only origin/<base>...HEAD |
+  while read -r f; do d=$(dirname "$f");
+    while [ "$d" != "." ]; do
+      for n in AGENTS.md CLAUDE.md; do [ -f "$d/$n" ] && echo "$d/$n"; done
+      d=$(dirname "$d")
+    done
+  done | sort -u'
+```
+
+Read the files again when a new commit adds a changed file in a new folder.
 - When the sandbox is not available, use CI as the test runner, and tell me
   which build and which commit it ran.

@@ -1,0 +1,147 @@
+---
+name: pr-review-rounds
+description: Do PR review rounds in a loop - collect all feedback, review the diff, post the findings, fix the valid ones, report the results, and repeat until the stop conditions are true. Use when the user asks to review a PR, to "do review rounds", or to shepherd a PR, and when a "shepherd-review" prompt starts. Has scripts that collect all the feedback (also review bodies and low-severity bot items), print the repo instruction files for the diff, and post a round as one review.
+---
+
+# PR review rounds
+
+Do the steps below in a loop. One pass through all the steps is one round.
+
+The scripts are in the `scripts/` folder next to this file. Run them with
+their absolute path. They send `gh` through the proxy for `github.a8c.com`,
+so read `/home/matias/agent-instructions/topics/github-enterprise.md` first
+and check that `proxya8c` runs.
+
+| Script | What it does |
+|---|---|
+| `scripts/collect-feedback.py <PR URL>` | Prints all the feedback as one list: review bodies, unresolved threads, PR comments, and checks that did not pass. |
+| `scripts/repo-instructions.sh <dir> <base> [ssh host]` | Prints each `AGENTS.md` and `CLAUDE.md` that applies to the diff. |
+| `scripts/post-review.py <PR URL> <findings.json> [--dry-run]` | Posts the findings of a round as one review. Moves a finding that is not on a diff line to the review body. |
+
+## Steps in one round
+
+1. Update the PR branch.
+   - Find the base branch with `gh pr view --json baseRefName`. Do not assume
+     `trunk` or `main`.
+   - Fetch the remote, then merge the base branch into the PR branch.
+   - Use a rebase only when the repo or the PR already uses rebases.
+   - Resolve conflicts, run the tests, and push.
+   - Do not force-push unless I approve it first.
+2. Collect all open feedback.
+   - Run `scripts/collect-feedback.py <PR URL>`. Read all of its output.
+   - Make each item a possible finding. This includes each item in a review
+     body, for example a list of notes or a "Before merge" list.
+   - Include the feedback from other people and from bots, not only yours.
+   - Include the low-severity items of a bot, for example a list "below
+     the review threshold". Validate each item as you validate a finding.
+   - Include each failed check as a finding. Exception: in a PR for the
+     wpcom codebase, do not include a failed `wpcut` check.
+3. Review the full diff against the base branch as carefully as possible.
+   - First, run `scripts/repo-instructions.sh` and read all of its output.
+     Your agent loads the instruction files of a repo only when the code is
+     on this computer. For wpcom, give `wpcom-sandbox` as the ssh host, and
+     see `/home/matias/agent-instructions/topics/wpcom-sandbox.md`.
+   - Read the changed code and the code that calls it, not only the diff lines.
+   - Look for bugs, edge cases, security problems, missing tests, and
+     regressions. Then look at clarity and the conventions of the repo.
+   - Give each finding a number, a severity, a `file:line`, the problem, and
+     a proposed fix. Continue the numbers from the earlier rounds.
+   - Do not report a finding again when another reviewer or a bot already
+     reported it. Reply to their item in step 7 instead.
+4. Post the findings as one review.
+   - Write the findings file and run `scripts/post-review.py`. See
+     "Findings file" below.
+   - Write each finding in the style of `references/comment-style.md`.
+     Read that file before you write the first comment.
+   - If there are no findings, the script posts one PR comment, for example
+     "Round 3: no new findings."
+5. Validate each finding before you change code.
+   - Read the code again and, if possible, write a test that shows the problem.
+   - Mark a finding as "not valid" when it is wrong, and give the reason.
+   - If a fix needs a product or design decision, ask me. Do not guess.
+6. Fix the valid findings.
+   - Before you edit a type of text or code that a repo skill covers, read
+     the full skill. For example, read `ability-descriptions` before you
+     change the description of an ability. Read it before the edit, not
+     after.
+   - Make small commits. Put the finding number in each commit message.
+   - Before you push, find all the tests that check the changed file, and
+     run them. Include the repo-wide gate tests, for example tests that scan
+     all descriptions or all config entries. To find them, search the test
+     folders for the file name, the identifier, and the type of content.
+   - Run the linters before you push.
+7. Report the fixes.
+   - For an inline finding, reply in its thread with the result. Resolve the
+     thread when the fix is in the branch.
+   - For the other findings, post one PR comment with the results.
+   - Give a result for each item from a review body that has no thread, and
+     for each low-severity bot item. Put these results in the same PR
+     comment. If an item needs a decision from me, ask me, and do not give
+     it a result.
+   - Give each result: "fixed" with the commit SHA, "not valid" with the
+     reason, or "deferred" with the reason.
+   - Keep each result to one line. Add more text only for "not valid" and
+     "deferred".
+   - Reply in each review thread from other people that you addressed, and
+     resolve the thread when the fix is in the branch.
+   - If a fix changes the UI, add new "before" and "after" screenshots. See
+     `/home/matias/agent-instructions/topics/ui-screenshots.md`.
+8. Start the next round at step 1.
+
+## Findings file
+
+`post-review.py` reads a JSON file:
+
+```json
+{
+  "round": 2,
+  "findings": [
+    { "n": 1, "severity": "High", "path": "src/cache.ts", "line": 48,
+      "body": "the key ignores `locale`, so two locales share one entry. Add `locale` to the key." },
+    { "n": 2, "severity": "Low", "path": "src/a.ts", "start_line": 10, "line": 14,
+      "body": "..." },
+    { "n": 3, "severity": "Medium",
+      "body": "the PR adds a cache, but the README still says that each call reads the file. Update the README." }
+  ]
+}
+```
+
+- A finding with `path` and `line` becomes an inline comment, if the line is
+  in a hunk of the diff. Otherwise the script puts it in the review body.
+- `line` is the line number in the new file.
+- The script adds the number and the severity: `1. **High**: ...`.
+- Use a suggestion block in `body` for a fix of a few lines.
+- Run with `--dry-run` first to see the review before you post it.
+
+To reply in a thread, use
+`gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -f body=...`.
+To resolve a thread, use the GraphQL mutation `resolveReviewThread` with the
+thread ID. `collect-feedback.py` prints the comment IDs and the thread IDs.
+
+## When to stop
+
+Stop the loop only when all of these conditions are true:
+
+- The last review round found no new findings.
+- All the feedback from me, from other people, and from bots has a reply,
+  and each valid item has a fix. This includes each item in a review body
+  and each low-severity item of a bot, not only the review threads. Run
+  `collect-feedback.py` again to check.
+- The CI checks pass. In a PR for the wpcom codebase, the `wpcut` check
+  can fail. All the other checks must pass.
+- If the PR changes the UI, the PR has screenshots of the latest version.
+
+If the findings do not decrease after three rounds, stop and tell me why.
+
+When the loop stops, read `references/approval.md` and obey it.
+
+## Rules
+
+- Do not merge the PR unless I ask.
+- Do not mark a finding as fixed until the fix is pushed.
+- Do not hide or delete the comments of other people.
+- At the end, give me a summary in the chat of two lines or less. Tell
+  what you did, for example the number of rounds and fixes, and whether you
+  approved the PR.
+- After the summary, list each item that waits for me: a decision, or a
+  task that I must do. If no item waits for me, write "Nothing waits for you."

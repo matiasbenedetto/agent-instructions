@@ -31,10 +31,30 @@ not load it.
 |---|---|
 | `topics/github-enterprise.md` | `gh` and API calls to `github.a8c.com` |
 | `topics/wpcom-sandbox.md` | The wpcom sandbox and its `ssh` connection |
-| `topics/pr-review-rounds.md` | PR review rounds |
+| `topics/pr-review-rounds.md` | A pointer to the `pr-review-rounds` skill |
 | `topics/ui-screenshots.md` | Screenshots and videos as test evidence |
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
+
+## Skills
+
+A task that needs scripts is a skill in `skills/`. The table in `AGENTS.md`
+names its `SKILL.md`, so an agent with no skill support can still read it.
+
+| Skill | Rules for |
+|---|---|
+| `skills/pr-review-rounds/` | PR review rounds. Its scripts collect all the feedback, print the repo instruction files for the diff, and post a round as one review. |
+
+Claude Code and Codex find the skill through these links:
+
+```
+~/.claude/skills/pr-review-rounds ─┬─> ~/agent-instructions/skills/pr-review-rounds
+~/.agents/skills/pr-review-rounds ─┘
+```
+
+`./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists.
+
+## RTK import
 
 The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
 `@` imports. This is correct, because only Claude Code has the RTK hook. Other

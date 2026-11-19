@@ -50,7 +50,7 @@ while IFS= read -r topic; do
 		echo "MISSING  $topic (named in AGENTS.md)"
 		status=1
 	fi
-done < <(grep -o "$repo/topics/[A-Za-z0-9._-]*\.md" "$repo/AGENTS.md" | sort -u)
+done < <(grep -oE "$repo/(topics/[A-Za-z0-9._-]+|skills/[A-Za-z0-9._-]+/SKILL)\.md" "$repo/AGENTS.md" | sort -u)
 
 if ! git -C "$repo" diff --quiet; then
 	echo "CHANGED  the repo has uncommitted changes:"
