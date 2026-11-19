@@ -180,8 +180,9 @@ Stop the loop only when all of these conditions are true:
   - "Mergeable: NO" is a conflict. Resolve it in step 1 of the next round.
     If you cannot resolve it, for example because you cannot push, stop
     the loop and list the conflict as a merge blocker.
-  - "not known yet": run the script again, up to three times, one minute
-    apart. Then stop and list the unknown state as a merge blocker.
+  - "not known yet": GitHub still computes the state. Do the other steps
+    of the round, then run the script again. After three runs with no
+    result, stop and list the unknown state as a merge blocker.
   - The state `blocked` means that a required review or check is missing.
     `behind` means that the base branch has new commits. `unstable` means
     that a check that is not required failed. Handle each one by the other
