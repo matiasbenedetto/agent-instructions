@@ -2,6 +2,9 @@
 
 A person reads each comment. Write only what the reader needs to act on.
 
+These rules apply to the round comments and the replies. The approval body
+follows `approval.md`, and it can name the head commit and the evidence.
+
 - Keep the comment short. Use a list, not a report with sections.
 - Do not use headings in a comment.
 - Start the review body of a round with the round number in plain text, for
