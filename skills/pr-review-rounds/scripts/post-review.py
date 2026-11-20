@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """Post the findings of one review round as one review.
 
-Usage: post-review.py <PR URL> <findings.json> [--dry-run]
+Usage: post-review.py <PR URL> <findings.json> [--head <sha>] [--dry-run]
 
 findings.json:
   {"round": 2, "model": "Opus 5.5",
@@ -15,6 +15,9 @@ A finding with "path" and "line" becomes an inline comment when all its lines
 are in a hunk of the diff. Otherwise it goes in the review body with its
 file:line. With no findings, the script posts the PR comment
 "Round N: no new findings." The review uses the event COMMENT.
+
+With --head, the script stops before it posts when the head commit of the PR
+is not <sha>. Give the head SHA that the review read.
 
 Each comment that the script posts starts with the line
 "🤖 <model> review:", where <model> is the "model" key.
@@ -95,6 +98,13 @@ def signed(prefix, body):
 def main():
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
     dry = "--dry-run" in sys.argv
+    want_head = None
+    if "--head" in args:
+        i = args.index("--head")
+        if i + 1 >= len(args):
+            sys.exit(__doc__)
+        want_head = args[i + 1]
+        del args[i:i + 2]
     if len(args) != 2:
         sys.exit(__doc__)
     host, owner, name, number = parse_url(args[0])
@@ -114,6 +124,10 @@ def main():
     check(findings)
     findings.sort(key=lambda f: f["n"])
     repo = f"repos/{owner}/{name}"
+    head = json.loads(gh(host, ["api", f"{repo}/pulls/{number}"]))["head"]["sha"]
+    if want_head and not head.startswith(want_head):
+        sys.exit(f"The head of the PR is {head}, not {want_head}. "
+                 "Nothing was posted. Review the new head.")
 
     if not findings:
         body = f"Round {rnd}: no new findings."
@@ -128,7 +142,6 @@ def main():
         print(f"Posted: {body}")
         return
 
-    head = json.loads(gh(host, ["api", f"{repo}/pulls/{number}"]))["head"]["sha"]
     files = json.loads(gh(host, ["api", "--paginate", "--slurp",
                                  f"{repo}/pulls/{number}/files"]))
     valid = diff_lines([f for page in files for f in page])
