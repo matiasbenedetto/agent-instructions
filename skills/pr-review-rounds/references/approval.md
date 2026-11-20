@@ -99,12 +99,15 @@ write these parts:
    condition. Write that the PR needs an approval from another reviewer.
 2. A list with these items:
    - **State:** the state and the head commit, for example "needs-action
-     on `abc1234`". Use `needs-action` when a person must act, and
-     `waiting` when the PR waits only for other PRs or for time. Add
-     " · **Rollout:** " and the open rollout decisions, if there are any.
+     on `abc1234`". Use `needs-action` when a person must act on this PR.
+     Use `waiting` when the PR waits only for checks, other PRs, or time.
+     Use `ready` when the PR needs no action and has no merge blockers.
+     Add " · **Rollout:** " and the open rollout decisions, if there are any.
      For a stacked PR, give the deploy order when it applies.
    - **Merge blockers:** each merge blocker. For a stacked PR, link the
-     open base PRs in merge order. Write "none" when there are no blockers.
+     open base PRs in merge order. List an approval here only when GitHub
+     requires it for the merge and the PR still needs it. Write "none"
+     when there are no blockers.
    - **Evidence:** one short line with the kinds, for example "CI,
      static review, local tests, live: none".
 3. One line with separate links to the PR, its checks, and each base PR.

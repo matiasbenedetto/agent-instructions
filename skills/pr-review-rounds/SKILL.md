@@ -236,8 +236,9 @@ of plain sentences, as `references/approval.md` tells. Use these kinds:
 Keep these two lists apart in the chat summary:
 
 - **Merge blockers** stop the merge: a conflict, a failed check, an open
-  valid finding, an open base PR. In a PR for the wpcom codebase, a failed
-  `wpcut` check is not a merge blocker.
+  valid finding, an open base PR, or a required approval that the PR
+  still needs. In a PR for the wpcom codebase, a failed `wpcut` check
+  is not a merge blocker.
 - **Rollout decisions** apply after the merge: a deploy order, a feature
   flag, an owner sign-off before an ability is turned on.
 
