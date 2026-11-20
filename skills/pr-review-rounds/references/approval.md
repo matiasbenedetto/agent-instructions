@@ -34,16 +34,19 @@ write these parts:
    tell what must occur before the merge, for example "Merge after the
    deploy freeze ends".
 2. The line "What I checked on commit `<short SHA>`:", then a list. Give
-   one plain sentence for each kind of evidence on the head commit. See
+   one list item for each kind of evidence on the head commit. See
    "Evidence" in `SKILL.md` for the kinds.
    - Write what you did and the result, for example "I ran the AtomicHosting
      SSH tests on my sandbox. All 55 tests pass."
-   - Do not use the kind names as labels, and do not write one short
-     evidence line such as "Evidence on `abc1234`: CI, local tests, live:
-     none". A reader does not know these labels.
+   - For manual tests, give each step and its result.
+   - Do not use the kind names as labels. A reader does not know these
+     labels.
+   - Do not write one short evidence line, such as "Evidence on `abc1234`:
+     CI, local tests, live: none".
    - When the change acts on real data and did not run live, write a
      sentence that says so and why, for example "I did not test it on a
-     real site. That test is possible only after part 2 adds the callers."
+     real site. That test is possible only after the follow-up PR adds the
+     callers."
 3. The rollout decisions that are still open, with their owners. Start the
    line with "Rollout:". Omit this part when there are none.
 
@@ -59,9 +62,9 @@ What I checked on commit `abc1234`:
 
 - All the CI checks pass.
 - I read the diff and the code that calls it.
-- I ran the admin view tests on my sandbox. All 12 tests pass.
-- I did not test it on a real site, because the view shows only test data
-  on the sandbox.
+- I ran `npm test -- admin-view` locally. All 12 tests pass.
+- I did not test it on a real site, because no test site has the flag
+  turned on.
 
 Rollout: turn on the flag after the support team reviews the new text.
 ```
