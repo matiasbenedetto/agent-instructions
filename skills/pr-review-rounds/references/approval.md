@@ -124,12 +124,10 @@ write these parts:
      the reason in one line. Omit this item when there are none.
    - **Read:** links to the review comments and reports that you read
      and that a reader needs.
-   - **Unchanged since older evidence:** when evidence is on an older
-     commit, tell why it is still correct. Omit this item otherwise.
+   - **Unchanged since older evidence:** if you cite evidence from an older
+     commit, tell why the result still applies. Omit this item otherwise.
 
-This comment has its own format. The rules of `comment-style.md` about CI
-and the evidence line do not apply to it. Do not repeat the fixed
-findings of the earlier rounds.
+Do not repeat the fixed findings of the earlier rounds.
 
 Example of `no-approval.md`:
 
@@ -152,14 +150,13 @@ Not approved: this PR is stacked on #102, which is still open.
 - **Checks on `abc1234`:** 12 required checks pass. GitHub reports the
   PR as mergeable into `feature-base`.
 - **Evidence:**
-  - CI on `abc1234`.
+  - CI: The checks pass on `abc1234`.
   - static review on `abc1234`: I read the diff and the code that
     calls it.
   - local tests on `abc1234`: `npm test -- admin-view` passes.
   - live: none. No test site has the flag turned on.
 - **Findings:**
-  - 3, the missing `locale` key: not valid, because the cache is per
-    locale.
+  - Finding 3 is not valid. The cache uses a separate key for each locale.
 - **Read:** [bot review](https://github.com/org/repo/pull/103#issuecomment-1)
 </details>
 ```
