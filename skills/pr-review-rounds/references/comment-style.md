@@ -4,6 +4,7 @@ A person reads each comment. Write only what the reader needs to act on.
 
 These rules apply to the round comments and the replies. The approval body
 follows `approval.md`, and it can name the head commit and the evidence.
+The first rule also applies to the approval body.
 
 - Start each comment with the line `🤖 <model name> review:`, then an
   empty line. Use the name of your model, for example
