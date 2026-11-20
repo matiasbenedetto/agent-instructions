@@ -36,8 +36,8 @@ write these parts:
 2. The line "What I checked on commit `<short SHA>`:", then a list. Give
    one list item for each kind of evidence on the head commit. See
    "Evidence" in `SKILL.md` for the kinds.
-   - Write what you did and the result, for example "I ran the AtomicHosting
-     SSH tests on my sandbox. All 55 tests pass."
+   - Write what you did and the result, for example "I ran
+     `phpunit --group atomic-hosting-ssh` on my sandbox. All 55 tests pass."
    - For manual tests, give each step and its result.
    - Do not use the kind names as labels. A reader does not know these
      labels.
