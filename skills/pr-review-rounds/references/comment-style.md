@@ -3,8 +3,9 @@
 A person reads each comment. Write only what the reader needs to act on.
 
 These rules apply to the round comments and the replies. The approval body
-follows `approval.md`, and it can name the head commit and the evidence.
-The first rule also applies to the approval body.
+and the comment that explains a missing approval follow `approval.md`. They
+can name the head commit and the evidence. The first rule also applies to
+them.
 
 - Start each comment with the line `🤖 <model name> review:`, then an
   empty line. Use the name of your model, for example
@@ -33,8 +34,8 @@ The first rule also applies to the approval body.
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
 - Do not write about the approval in a round comment, and do not write "I end
-  the review rounds here". The approval review has its own body, as
-  `approval.md` tells.
+  the review rounds here". The approval review, or the comment that explains
+  a missing approval, has its own body, as `approval.md` tells.
 - Do not write about the screenshots when the PR has no UI change. Do not
   write "No UI change, so no screenshots".
 - Do not write about a check that has no result. Write about a problem, a

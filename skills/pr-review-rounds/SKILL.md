@@ -199,7 +199,9 @@ Stop the loop only when all of these conditions are true:
 
 If the findings do not decrease after three rounds, stop and tell me why.
 
-When the loop stops, read `references/approval.md` and obey it.
+When the loop stops, read `references/approval.md` and obey it. If the
+last round has no new findings and you do not approve, post a comment that
+tells why. `references/approval.md` gives its format.
 
 ## Evidence
 

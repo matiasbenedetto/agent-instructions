@@ -71,6 +71,77 @@ Rollout: turn on the flag after the support team reviews the new text.
 
 Do not repeat the findings of the earlier rounds.
 
-If one condition is false, do not approve. If I am the author, say nothing
-about the approval. Otherwise, put the condition that stops the approval in
-the list of items that wait for me.
+If one condition is false, do not approve. Put the condition that stops
+the approval in the list of items that wait for me. If I am the author,
+do not put that condition in the list.
+
+## Explain a missing approval
+
+When the last round has no new findings and you do not approve the PR,
+post one PR comment that tells why. This applies also when I am the
+author, or when a merge blocker stops the loop. Post it after the last
+round comment, with `gh pr comment <number> --body-file no-approval.md`.
+
+Start the body with the model line, as `comment-style.md` tells. Then
+write these parts:
+
+1. The line "Not approved: <reason>." Give each false condition from the
+   list above, in plain words.
+2. A list with these items:
+   - **State:** the state and the head commit, for example "needs-action
+     on `abc1234`". Use `needs-action` when a person must act, and
+     `waiting` when the PR waits only for other PRs or for time. Add
+     " · **Rollout:** " and the open rollout decisions, if there are any.
+   - **Merge blockers:** each merge blocker, with links to the PRs that
+     must merge first. Write "none" when there are none.
+   - **Evidence:** one short line with the kinds, for example "CI,
+     static review, local tests, live: none".
+3. One line with links: the PR and its checks, and each base PR.
+4. A `<details>` block with the summary "Details" and these items:
+   - **Checks on `<short SHA>`:** the number of required checks that
+     pass, and each check that fails or has no result. Tell if GitHub
+     reports the PR as mergeable, and into which branch.
+   - **Evidence:** one item for each kind of evidence, with its commit
+     and what it showed. See "Evidence" in `SKILL.md`.
+   - **Findings:** each finding that is "not valid" or "deferred", with
+     the reason in one line. Omit this item when there are none.
+   - **Read:** links to the review comments and reports that you read
+     and that a reader needs.
+   - **Unchanged since older evidence:** when evidence is on an older
+     commit, tell why it is still correct. Omit this item otherwise.
+
+This comment has its own format. The rules of `comment-style.md` about CI
+and the evidence line do not apply to it. Do not repeat the findings of
+the earlier rounds. Post only one such comment for each head commit.
+
+Example of `no-approval.md`:
+
+```markdown
+🤖 Opus 5.5 review:
+
+Not approved: this PR is stacked on #102, which is still open.
+
+- **State:** waiting on `abc1234` · **Rollout:** turn on the flag after
+  the support team reviews the new text.
+- **Merge blockers:** #101 and #102 merge first.
+- **Evidence:** CI, static review, local tests, live: none
+
+[PR and checks](https://github.com/org/repo/pull/103) · [Base PR](https://github.com/org/repo/pull/102)
+
+<details>
+<summary>Details</summary>
+
+- **Checks on `abc1234`:** 12 required checks pass. GitHub reports the
+  PR as mergeable into `feature-base`.
+- **Evidence:**
+  - CI on `abc1234`.
+  - static review on `abc1234`: I read the diff and the code that
+    calls it.
+  - local tests on `abc1234`: `npm test -- admin-view` passes.
+  - live: none. No test site has the flag turned on.
+- **Findings:**
+  - 3, the missing `locale` key: not valid, because the cache is per
+    locale.
+- **Read:** [bot review](https://github.com/org/repo/pull/103#issuecomment-1)
+</details>
+```
