@@ -25,7 +25,8 @@ To approve, post a review with the event `APPROVE`:
 gh pr review <number> --approve --body-file approval.md
 ```
 
-In the body, tell in two or three short lines:
+Start the body with the model line, as `comment-style.md` tells. Then
+tell in two or three short lines:
 
 1. If the PR is safe to merge now. If it is not, tell what must occur
    before the merge, for example "Merge after the deploy freeze ends".
@@ -40,6 +41,8 @@ In the body, tell in two or three short lines:
 Example of `approval.md`:
 
 ```markdown
+🤖 Opus 5.5 review:
+
 Safe to merge. The change only touches the admin view, and the new test
 covers the empty list. Evidence on `abc1234`: CI, local tests, live: none.
 Rollout: turn on the flag after the support team reviews the new text.
