@@ -36,7 +36,7 @@ In this file:
    - `git rev-parse HEAD`
    - `git branch --show-current`
    - `git status --porcelain`
-   - `git diff HEAD | git hash-object --stdin`
+   - `{ git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 -r cat; } | git hash-object --stdin`
 
 ## 2. The brief
 
@@ -47,8 +47,9 @@ Give the two reviewers the same brief. Put these items in it:
 - The diff command: `git diff <base SHA>...<head SHA>`. Tell the
   reviewer to check that the checkout has the head SHA. If it does not,
   the reviewer fetches it.
-- If HEAD of the checkout is not the head SHA, the reviewer reads each
-  file with `git show <head SHA>:<path>`, not from the disk.
+- If HEAD of the checkout is not the head SHA, or `git status --porcelain`
+  is not empty, the reviewer reads each file with
+  `git show <head SHA>:<path>`, not from the disk.
 - The output of `scripts/repo-instructions.sh`.
 - All the open feedback from `collect-feedback.py`. This includes your
   findings from earlier rounds.
@@ -83,7 +84,8 @@ an earlier round. Do the steps in this order:
    `includeSubagents: true`. A reviewer of this thread has this thread as
    its `parentThreadId`, and a title that starts with "Claude reviewer "
    or "Codex reviewer ". The title gives the round, the head SHA, and the
-   try. For each reviewer, use only the one with the highest try.
+   try. First keep the reviewers of this round and this head SHA. Then,
+   for each of the two reviewers, use only the one with the highest try.
    - For this round and this head SHA: if the reviewer finished, read
      its result with `t3_thread_read`. If it runs, wait for its result.
      Do not start a new reviewer in its place.
@@ -128,6 +130,8 @@ an earlier round. Do the steps in this order:
 8. To stop a reviewer, use the tool that started it:
    - `delegate_task`: call `task_cancel` with the `taskId`.
    - `Agent`: call `TaskStop` with the agent ID.
+   - If you do not have the ID, tell me the title of the reviewer. Do
+     not wait for it.
 
 ## 4. When a reviewer fails
 
@@ -142,7 +146,8 @@ A reviewer fails when one of these is true:
 - It runs for more than 30 minutes. Use the `createdAt` of the reviewer
   in `t3_thread_list`. Check this each time the thread wakes, for any
   reason. The thread cannot check the limit while it sleeps, so a
-  reviewer that hangs blocks the round until the next wake.
+  reviewer that stops responding blocks the round until the thread
+  wakes again.
 
 When a reviewer fails:
 
@@ -152,8 +157,9 @@ When a reviewer fails:
 3. In other cases, correct the cause if you can, and start that reviewer
    again one time, with try 2 in the title.
 4. If it fails again, continue with the other review.
-5. If both reviewers fail, review the diff yourself as in step 3 of the
-   skill.
+5. If both reviewers fail, review the diff yourself with the checklist
+   of step 3 of the skill. Do not open this file again for it. In
+   section 5, treat your findings as reviewer findings.
 6. Tell me in the round summary which reviewer failed, and why.
 
 A wait timeout is not a failure. The task continues to run after the
@@ -196,8 +202,10 @@ step 7 of the skill. A result can be "not valid" with the reason.
    Use the same name in the replies and the results comment of the
    round. Use your own model in the approval body.
 3. If the script stops because the head SHA changed, start the round
-   again at step 1 of the skill. Use the same round number. After three
-   restarts in one round, stop and tell me.
+   again at step 1 of the skill. After three restarts in one round, stop
+   and tell me.
+   - If the script posted nothing, use the same round number.
+   - If the script posted before it stopped, use the next round number.
 4. Continue with step 5 to step 8 of the skill.
 
 ## 7. Round summary and stop conditions
@@ -207,5 +215,5 @@ step 7 of the skill. A result can be "not valid" with the reason.
 - List the removed reviewer findings with the reason.
 - For the stop conditions of the skill, count only the reconciled
   findings.
-- A round in which you push a fix is not a round with no new findings.
-  The next round must review the fix.
+- When you push a fix in a round, that round has new findings. The next
+  round must review the fix.
