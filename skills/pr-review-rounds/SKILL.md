@@ -174,7 +174,9 @@ thread ID. `collect-feedback.py` prints the comment IDs and the thread IDs.
 
 ## When to stop
 
-Stop the loop only when all of these conditions are true:
+Stop the loop early when a rule in this section or in "Stacked PRs"
+tells you to stop. In all other cases, stop when all of these conditions
+are true:
 
 - The last review round found no new findings.
 - All the feedback from me, from other people, and from bots has a reply,
@@ -199,7 +201,9 @@ Stop the loop only when all of these conditions are true:
 
 If the findings do not decrease after three rounds, stop and tell me why.
 
-When the loop stops, read `references/approval.md` and obey it.
+When the loop stops, follow `references/approval.md`. It tells you when
+to approve the PR and when to post a comment that gives the reason for
+your decision.
 
 ## Evidence
 
@@ -232,8 +236,9 @@ of plain sentences, as `references/approval.md` tells. Use these kinds:
 Keep these two lists apart in the chat summary:
 
 - **Merge blockers** stop the merge: a conflict, a failed check, an open
-  valid finding, an open base PR. In a PR for the wpcom codebase, a failed
-  `wpcut` check is not a merge blocker.
+  valid finding, an open base PR, or a required approval that the PR
+  still needs. In a PR for the wpcom codebase, a failed `wpcut` check
+  is not a merge blocker.
 - **Rollout decisions** apply after the merge: a deploy order, a feature
   flag, an owner sign-off before an ability is turned on.
 

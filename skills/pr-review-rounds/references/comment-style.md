@@ -2,16 +2,14 @@
 
 A person reads each comment. Write only what the reader needs to act on.
 
-These rules apply to the round comments and the replies. The approval body
-follows `approval.md`, and it can name the head commit and the evidence.
-The first rule also applies to the approval body.
+Use the first rule below for every PR comment. Use the other rules for
+round comments and replies. Use `approval.md` for the approval body and
+the comment that tells why you did not approve.
 
 - Start each comment with the line `🤖 <model name> review:`, then an
   empty line. Use the name of your model, for example
-  `🤖 Opus 5.5 review:`. This applies to each comment that you post on a
-  PR: the review body, each inline comment, each reply, the results
-  comment, and the approval body. `post-review.py` writes this line from
-  the `model` key of the findings file. Write it yourself in the other
+  `🤖 Opus 5.5 review:`. `post-review.py` writes this line from the
+  `model` key of the findings file. Write it yourself in the other
   comments.
 - Keep the comment short. Use a list, not a report with sections.
 - Do not use headings in a comment.
@@ -32,9 +30,8 @@ The first rule also applies to the approval body.
 - Do not write the head SHA, and do not write "No new commits since round 4".
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
-- Do not write about the approval in a round comment, and do not write "I end
-  the review rounds here". The approval review has its own body, as
-  `approval.md` tells.
+- Do not write about the approval in a round comment. Do not write
+  "I end the review rounds here".
 - Do not write about the screenshots when the PR has no UI change. Do not
   write "No UI change, so no screenshots".
 - Do not write about a check that has no result. Write about a problem, a
