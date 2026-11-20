@@ -102,11 +102,12 @@ write these parts:
      on `abc1234`". Use `needs-action` when a person must act, and
      `waiting` when the PR waits only for other PRs or for time. Add
      " · **Rollout:** " and the open rollout decisions, if there are any.
-   - **Merge blockers:** each merge blocker, with links to the PRs that
-     must merge first. Write "none" when there are none.
+     For a stacked PR, give the deploy order when it applies.
+   - **Merge blockers:** each merge blocker. For a stacked PR, link the
+     open base PRs in merge order. Write "none" when there are no blockers.
    - **Evidence:** one short line with the kinds, for example "CI,
      static review, local tests, live: none".
-3. One line with links: the PR and its checks, and each base PR.
+3. One line with separate links to the PR, its checks, and each base PR.
 4. A `<details>` block with the summary "Details" and these items:
    - **Checks on `<short SHA>`:** the number of required checks that
      pass, and each check that fails or has no result. Tell if GitHub
@@ -131,12 +132,13 @@ Example of `no-approval.md`:
 
 Not approved: this PR is stacked on #102, which is still open.
 
-- **State:** waiting on `abc1234` · **Rollout:** turn on the flag after
-  the support team reviews the new text.
-- **Merge blockers:** #101 and #102 merge first.
+- **State:** waiting on `abc1234` · **Rollout:** deploy #101 before #102.
+  Deploy this PR after #102.
+- **Merge blockers:** merge [#101](https://github.com/org/repo/pull/101)
+  first. Then merge [#102](https://github.com/org/repo/pull/102).
 - **Evidence:** CI, static review, local tests, live: none
 
-[PR and checks](https://github.com/org/repo/pull/103) · [Base PR](https://github.com/org/repo/pull/102)
+[PR](https://github.com/org/repo/pull/103) · [Checks](https://github.com/org/repo/pull/103/checks) · [Base PR #101](https://github.com/org/repo/pull/101) · [Base PR #102](https://github.com/org/repo/pull/102)
 
 <details>
 <summary>Details</summary>
