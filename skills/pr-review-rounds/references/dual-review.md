@@ -33,7 +33,9 @@ In this file:
 4. Get the repo instruction files for the brief.
    - If the checkout is clean at the head SHA, run
      `scripts/repo-instructions.sh` and keep its output.
-   - Otherwise, the script can read the wrong files. Make a temporary
+   - Otherwise, the script can read the wrong files. Check that the
+     checkout has the head commit with `git cat-file -e <head SHA>^{commit}`.
+     If it does not, fetch the PR head first. Then make a temporary
      worktree at the head SHA with
      `git worktree add --detach <temp dir> <head SHA>`. Run the script
      with `<temp dir>` as its folder. Then run
