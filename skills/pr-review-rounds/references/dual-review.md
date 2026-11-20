@@ -9,8 +9,12 @@ from me or from my scheduled task, tells you to use two reviewers.
 - An instruction from me in the chat has priority over this file.
 - The push permission of the thread applies to all the steps.
 
-In this file, `<ref>` is `<owner>/<repo>#<number>` of the PR, `<n>` is
-the round number, and `<sha7>` is the first 7 characters of the head SHA.
+In this file:
+
+- `<ref>` is `<owner>/<repo>#<number>` of the PR.
+- `<n>` is the round number.
+- `<sha7>` is the first 7 characters of the head SHA.
+- `<t>` is the try number of the reviewer: 1, or 2 for the one retry.
 
 ## 1. Before the round
 
@@ -27,8 +31,12 @@ the round number, and `<sha7>` is the first 7 characters of the head SHA.
    - A repo on github.a8c.com: give the `gh` command form with `proxya8c`.
      See `/home/matias/agent-instructions/topics/github-enterprise.md`.
 4. Run `scripts/repo-instructions.sh` and keep its output for the brief.
-5. Record the output of `git status --porcelain` in the checkout. For
-   wpcom, run it on `wpcom-sandbox`.
+5. Record the state of the checkout. For wpcom, run the commands on
+   `wpcom-sandbox`:
+   - `git rev-parse HEAD`
+   - `git branch --show-current`
+   - `git status --porcelain`
+   - `git diff HEAD | git hash-object --stdin`
 
 ## 2. The brief
 
@@ -39,6 +47,8 @@ Give the two reviewers the same brief. Put these items in it:
 - The diff command: `git diff <base SHA>...<head SHA>`. Tell the
   reviewer to check that the checkout has the head SHA. If it does not,
   the reviewer fetches it.
+- If HEAD of the checkout is not the head SHA, the reviewer reads each
+  file with `git show <head SHA>:<path>`, not from the disk.
 - The output of `scripts/repo-instructions.sh`.
 - All the open feedback from `collect-feedback.py`. This includes your
   findings from earlier rounds.
@@ -72,7 +82,8 @@ an earlier round. Do the steps in this order:
 1. Look for reviewers from before. Call `t3_thread_list` with
    `includeSubagents: true`. A reviewer of this thread has this thread as
    its `parentThreadId`, and a title that starts with "Claude reviewer "
-   or "Codex reviewer ". The title gives the round and the head SHA.
+   or "Codex reviewer ". The title gives the round, the head SHA, and the
+   try. For each reviewer, use only the one with the highest try.
    - For this round and this head SHA: if the reviewer finished, read
      its result with `t3_thread_read`. If it runs, wait for its result.
      Do not start a new reviewer in its place.
@@ -85,19 +96,25 @@ an earlier round. Do the steps in this order:
 3. Start the Codex reviewer with `delegate_task`:
    - Use async mode (the default) and `role: "review"`.
    - Do not use `mode: "wait"`.
-   - Use `isolation: "worktree"` when the code is in a local checkout.
-   - Use the title "Codex reviewer <ref> round <n> @<sha7>". Do not start
-     the title with "Review ".
+   - Use `isolation: "worktree"` only when the working directory of this
+     thread is the PR checkout. The worktree comes from that directory,
+     not from the path in item 1.3. In other cases, use
+     `isolation: "shared"` and give the checkout path in the brief.
+   - Use the title "Codex reviewer <ref> round <n> @<sha7> try <t>". Do
+     not start the title with "Review ".
    - Keep the `taskId`.
 4. In the same message, start the Claude reviewer with the `Agent` tool.
-   - Use the description "Claude reviewer <ref> round <n> @<sha7>".
+   - Use the description "Claude reviewer <ref> round <n> @<sha7> try <t>".
    - Use `isolation: "worktree"` only when the working directory of this
      session is the PR checkout. The worktree comes from that directory,
      not from the path in item 1.3. In other cases, give the checkout
      path in the brief.
    - Keep the agent ID.
    - If you are not a Claude agent, start the Claude reviewer with
-     `delegate_task` on the Claude provider, as in item 3.
+     `delegate_task`, as in item 3. Use the title "Claude reviewer <ref>
+     round <n> @<sha7> try <t>". Set `target.providerInstanceId` to the
+     Claude provider from the result of item 2. If the result has no
+     Claude provider, the Claude reviewer failed (section 4).
 5. Wait for a result from both reviewers.
    - A reviewer can return at once or send a completion notice later.
      Follow the `next` field of each task.
@@ -118,6 +135,8 @@ A reviewer fails when one of these is true:
 
 - It returns an error.
 - It returns no findings list. ("No findings" is a list.)
+- It does not give the SHAs that it read, or they are not the pair of
+  item 1.2.
 - It reports "cannot access the code".
 - It asks a question or waits for an approval.
 - It runs for more than 30 minutes. Use the `createdAt` of the reviewer
@@ -131,7 +150,7 @@ When a reviewer fails:
 2. If the cause is an ssh or `proxya8c` failure, do not start the
    reviewer again. Tell me, and wait until the connection works.
 3. In other cases, correct the cause if you can, and start that reviewer
-   again one time.
+   again one time, with try 2 in the title.
 4. If it fails again, continue with the other review.
 5. If both reviewers fail, review the diff yourself as in step 3 of the
    skill.
@@ -148,8 +167,8 @@ summary. Do not approve the PR while the gap is open.
 
 Do this before you post anything on the PR.
 
-1. Run `git status --porcelain` again, in the same place as item 1.5.
-   If the output changed, tell me which files changed. Do not discard a
+1. Run the commands of item 1.5 again, in the same place. If an output
+   changed, tell me what changed. Do not discard a
    change. Stop the round and wait for me.
 2. Run `collect-feedback.py` again. Add the new items to the open
    feedback.
