@@ -106,7 +106,10 @@ def main():
     model = data.get("model")
     if not isinstance(model, str) or not model.strip():
         sys.exit("The findings file needs \"model\": the name of your model, for example \"Opus 5.5\".")
-    prefix = f"🤖 {model.strip()} review:"
+    model = model.strip()
+    if len(model.splitlines()) != 1:
+        sys.exit("The model name must fit on one line.")
+    prefix = f"🤖 {model} review:"
     findings = data.get("findings", [])
     check(findings)
     findings.sort(key=lambda f: f["n"])
