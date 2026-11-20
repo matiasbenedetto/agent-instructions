@@ -33,10 +33,12 @@ In this file:
 4. Get the repo instruction files for the brief.
    - If the checkout is clean at the head SHA, run
      `scripts/repo-instructions.sh` and keep its output.
-   - Otherwise, the script can read the wrong files. List the changed
-     paths with `git diff --name-only <base SHA>...<head SHA>`. Read each
-     `AGENTS.md` and `CLAUDE.md` in the root and in the folders of these
-     paths with `git show <head SHA>:<path>`.
+   - Otherwise, the script can read the wrong files. Make a temporary
+     worktree at the head SHA with
+     `git worktree add --detach <temp dir> <head SHA>`. Run the script
+     with `<temp dir>` as its folder. Then run
+     `git worktree remove <temp dir>`. For wpcom, do this on
+     `wpcom-sandbox`.
 5. Record the state of the checkout. For wpcom, run the commands on
    `wpcom-sandbox`:
    - `git rev-parse HEAD`
@@ -56,7 +58,7 @@ Give the two reviewers the same brief. Put these items in it:
 - If HEAD of the checkout is not the head SHA, or
   `git status --porcelain -uall` is not empty, the reviewer reads each file with
   `git show <head SHA>:<path>`, not from the disk.
-- The output of `scripts/repo-instructions.sh`.
+- The repo instruction files from item 1.4.
 - All the open feedback from `collect-feedback.py`. This includes your
   findings from earlier rounds.
 - A short list of the findings of earlier rounds and their results.
@@ -130,7 +132,7 @@ an earlier round. Do the steps in this order:
    - When you have no other work, end your turn. A completion notice
      or a new message wakes the thread.
 6. Do not post, and do not start the next round, while a reviewer of
-   this round runs.
+   this round and this head SHA runs.
 7. If I tell you to stop or to pause, obey at once. Stop the reviewers
    that run (item 8).
 8. To stop a reviewer, use the tool that started it:
