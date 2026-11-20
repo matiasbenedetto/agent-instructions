@@ -84,7 +84,10 @@ a blocker stops the loop early. If the last round reports findings, or
 you posted no round on the current head, give the reason in the chat
 summary only.
 
-Post the comment after the last round comment. Use
+Before you post, check the PR comments for a `Not approved:` comment with
+the current head SHA in its State item. If you find one, give its link
+and report any change in the chat summary. Otherwise, post the comment
+after the last round comment. Use
 `gh pr comment <number> --body-file no-approval.md`.
 
 Start the body with the model line, as `comment-style.md` tells. Then
@@ -119,7 +122,7 @@ write these parts:
 
 This comment has its own format. The rules of `comment-style.md` about CI
 and the evidence line do not apply to it. Do not repeat the fixed
-findings of the earlier rounds. Post only one such comment for each head commit.
+findings of the earlier rounds.
 
 Example of `no-approval.md`:
 
