@@ -30,7 +30,13 @@ In this file:
      fails, obey the topic file. Do not start the reviewers.
    - A repo on github.a8c.com: give the `gh` command form with `proxya8c`.
      See `/home/matias/agent-instructions/topics/github-enterprise.md`.
-4. Run `scripts/repo-instructions.sh` and keep its output for the brief.
+4. Get the repo instruction files for the brief.
+   - If the checkout is clean at the head SHA, run
+     `scripts/repo-instructions.sh` and keep its output.
+   - Otherwise, the script can read the wrong files. List the changed
+     paths with `git diff --name-only <base SHA>...<head SHA>`. Read each
+     `AGENTS.md` and `CLAUDE.md` in the root and in the folders of these
+     paths with `git show <head SHA>:<path>`.
 5. Record the state of the checkout. For wpcom, run the commands on
    `wpcom-sandbox`:
    - `git rev-parse HEAD`
@@ -130,9 +136,9 @@ an earlier round. Do the steps in this order:
 8. To stop a reviewer, use the tool that started it:
    - `delegate_task`: call `task_cancel` with the `taskId`.
    - `Agent`: call `TaskStop` with the agent ID.
-   - If you do not have the ID of a reviewer of an earlier round, tell
-     me its title. Do not wait for it. For a reviewer of this round,
-     item 1 applies.
+   - If you do not have the ID of a reviewer of an earlier round or an
+     earlier head SHA, tell me its title. Do not wait for it. For a
+     reviewer of this round and this head SHA, item 1 applies.
 
 ## 4. When a reviewer fails
 
