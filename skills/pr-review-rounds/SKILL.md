@@ -80,6 +80,8 @@ A PR is stacked when its base branch is the head branch of another open PR.
    - Include each failed check as a finding. Exception: in a PR for the
      wpcom codebase, do not include a failed `wpcut` check.
 3. Review the full diff against the base branch as carefully as possible.
+   - If the prompt of the thread tells you to use two reviewers, obey
+     `references/dual-review.md` in place of this step.
    - First, run `scripts/repo-instructions.sh` and read all of its output.
      Your agent loads the instruction files of a repo only when the code is
      on this computer. For wpcom, give `wpcom-sandbox` as the ssh host, and
