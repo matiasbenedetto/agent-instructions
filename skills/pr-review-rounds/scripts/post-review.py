@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """Post the findings of one review round as one review.
 
-Usage: post-review.py <PR URL> <findings.json> [--dry-run]
+Usage: post-review.py <PR URL> <findings.json> [--head <sha>] [--dry-run]
 
 findings.json:
   {"round": 2, "model": "Opus 5.5",
@@ -15,6 +15,13 @@ A finding with "path" and "line" becomes an inline comment when all its lines
 are in a hunk of the diff. Otherwise it goes in the review body with its
 file:line. With no findings, the script posts the PR comment
 "Round N: no new findings." The review uses the event COMMENT.
+
+With --head, the script stops before it posts when the head commit of the PR
+is not <sha>. Give the full 40-character head SHA that the review read.
+With findings, the script checks the head before it reads the diff and again
+right before the post. With no findings, the comment has no commit SHA, so the
+script checks the head before and after the post. If the head changed after
+the post, the script exits with an error.
 
 Each comment that the script posts starts with the line
 "🤖 <model> review:", where <model> is the "model" key.
@@ -95,6 +102,15 @@ def signed(prefix, body):
 def main():
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
     dry = "--dry-run" in sys.argv
+    want_head = None
+    if "--head" in args:
+        i = args.index("--head")
+        if i + 1 >= len(args):
+            sys.exit(__doc__)
+        want_head = args[i + 1].lower()
+        del args[i:i + 2]
+        if not re.fullmatch(r"[0-9a-f]{40}", want_head):
+            sys.exit("--head needs the full commit SHA: 40 hex characters.")
     if len(args) != 2:
         sys.exit(__doc__)
     host, owner, name, number = parse_url(args[0])
@@ -115,20 +131,36 @@ def main():
     findings.sort(key=lambda f: f["n"])
     repo = f"repos/{owner}/{name}"
 
+    def live_head():
+        return json.loads(gh(host, ["api", f"{repo}/pulls/{number}"]))["head"]["sha"]
+
+    def guard():
+        if want_head is None:
+            return
+        head = live_head()
+        if head != want_head:
+            sys.exit(f"The head of the PR is {head}, not {want_head}. "
+                     "The script posted nothing. Review the new head.")
+
     if not findings:
         body = f"Round {rnd}: no new findings."
         if data.get("note"):
             # Only when a person waits for an answer. See comment-style.md.
             body += f"\n\n{data['note'].strip()}"
         body = signed(prefix, body)
+        guard()
         if dry:
             print(f"PR comment:\n{body}")
             return
         gh(host, ["api", f"{repo}/issues/{number}/comments", "-f", f"body={body}"])
         print(f"Posted: {body}")
+        if want_head is not None and live_head() != want_head:
+            sys.exit("The head of the PR changed during the post. "
+                     "The comment does not apply to the new head. Review the new head.")
         return
 
-    head = json.loads(gh(host, ["api", f"{repo}/pulls/{number}"]))["head"]["sha"]
+    guard()
+    head = want_head or live_head()
     files = json.loads(gh(host, ["api", "--paginate", "--slurp",
                                  f"{repo}/pulls/{number}/files"]))
     valid = diff_lines([f for page in files for f in page])
@@ -160,6 +192,7 @@ def main():
         "body": signed(prefix, "\n\n".join([head_line, *in_body])),
         "comments": inline,
     }
+    guard()
     if dry:
         print(json.dumps(review, indent=2))
         return
