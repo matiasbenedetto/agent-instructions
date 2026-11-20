@@ -17,8 +17,11 @@ file:line. With no findings, the script posts the PR comment
 "Round N: no new findings." The review uses the event COMMENT.
 
 With --head, the script stops before it posts when the head commit of the PR
-is not <sha>. Give the full 40-character head SHA that the review read. The
-script checks the head before it reads the diff and again right before the post.
+is not <sha>. Give the full 40-character head SHA that the review read.
+With findings, the script checks the head before it reads the diff and again
+right before the post. With no findings, the comment has no commit SHA, so the
+script checks the head before and after the post. If the head changed after
+the post, the script exits with an error.
 
 Each comment that the script posts starts with the line
 "🤖 <model> review:", where <model> is the "model" key.
@@ -151,6 +154,9 @@ def main():
             return
         gh(host, ["api", f"{repo}/issues/{number}/comments", "-f", f"body={body}"])
         print(f"Posted: {body}")
+        if want_head is not None and live_head() != want_head:
+            sys.exit("The head of the PR changed during the post. "
+                     "The comment does not apply to the new head. Review the new head.")
         return
 
     guard()
