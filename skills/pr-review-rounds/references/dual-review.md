@@ -35,7 +35,7 @@ In this file:
    `wpcom-sandbox`:
    - `git rev-parse HEAD`
    - `git branch --show-current`
-   - `git status --porcelain`
+   - `git status --porcelain -uall`
    - `{ git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 -r cat; } | git hash-object --stdin`
 
 ## 2. The brief
@@ -47,8 +47,8 @@ Give the two reviewers the same brief. Put these items in it:
 - The diff command: `git diff <base SHA>...<head SHA>`. Tell the
   reviewer to check that the checkout has the head SHA. If it does not,
   the reviewer fetches it.
-- If HEAD of the checkout is not the head SHA, or `git status --porcelain`
-  is not empty, the reviewer reads each file with
+- If HEAD of the checkout is not the head SHA, or
+  `git status --porcelain -uall` is not empty, the reviewer reads each file with
   `git show <head SHA>:<path>`, not from the disk.
 - The output of `scripts/repo-instructions.sh`.
 - All the open feedback from `collect-feedback.py`. This includes your
@@ -130,8 +130,9 @@ an earlier round. Do the steps in this order:
 8. To stop a reviewer, use the tool that started it:
    - `delegate_task`: call `task_cancel` with the `taskId`.
    - `Agent`: call `TaskStop` with the agent ID.
-   - If you do not have the ID, tell me the title of the reviewer. Do
-     not wait for it.
+   - If you do not have the ID of a reviewer of an earlier round, tell
+     me its title. Do not wait for it. For a reviewer of this round,
+     item 1 applies.
 
 ## 4. When a reviewer fails
 
@@ -146,7 +147,7 @@ A reviewer fails when one of these is true:
 - It runs for more than 30 minutes. Use the `createdAt` of the reviewer
   in `t3_thread_list`. Check this each time the thread wakes, for any
   reason. The thread cannot check the limit while it sleeps, so a
-  reviewer that stops responding blocks the round until the thread
+  reviewer that does not respond blocks the round until the thread
   wakes again.
 
 When a reviewer fails:
@@ -158,8 +159,9 @@ When a reviewer fails:
    again one time, with try 2 in the title.
 4. If it fails again, continue with the other review.
 5. If both reviewers fail, review the diff yourself with the checklist
-   of step 3 of the skill. Do not open this file again for it. In
-   section 5, treat your findings as reviewer findings.
+   of step 3 of the skill. Do not open this file again for it. Read the
+   code as section 2 tells the reviewers. In section 5, treat your
+   findings as reviewer findings.
 6. Tell me in the round summary which reviewer failed, and why.
 
 A wait timeout is not a failure. The task continues to run after the
@@ -182,7 +184,9 @@ Do this before you post anything on the PR.
 4. Remove a finding that an item of the open feedback already has. Reply
    to that item in step 7 of the skill.
 5. Read the code for each reviewer finding. Remove a reviewer finding
-   that you cannot confirm. Keep a note of the reason.
+   that you cannot confirm. Keep a note of the reason. Read the code as
+   the reviewers do: if the checkout is not clean at the head SHA, use
+   `git show <head SHA>:<path>`.
 6. If the two reviewers disagree, decide by the code.
 7. Give the findings numbers. Continue from the last number of the
    earlier rounds. Do not use the numbers of the reviewers.
