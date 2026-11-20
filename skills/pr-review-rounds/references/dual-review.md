@@ -9,6 +9,9 @@ from me or from my scheduled task, tells you to use two reviewers.
 - An instruction from me in the chat has priority over this file.
 - The push permission of the thread applies to all the steps.
 
+In this file, `<ref>` is `<owner>/<repo>#<number>` of the PR, `<n>` is
+the round number, and `<sha7>` is the first 7 characters of the head SHA.
+
 ## 1. Before the round
 
 1. Make sure that you did step 1 and step 2 of the skill in this round.
@@ -38,8 +41,11 @@ Give the two reviewers the same brief. Put these items in it:
   the reviewer fetches it.
 - The output of `scripts/repo-instructions.sh`.
 - All the open feedback from `collect-feedback.py`. This includes your
-  findings from earlier rounds. Tell the reviewer not to report an item
-  again when the feedback already has it.
+  findings from earlier rounds.
+- A short list of the findings of earlier rounds and their results.
+  `collect-feedback.py` does not show resolved threads.
+- Tell the reviewer not to report an item again when the feedback or
+  the list already has it, unless the fix is wrong.
 - The review checklist of step 3 of the skill: read the changed code and
   the code that calls it; look for bugs, edge cases, security problems,
   missing tests, and regressions; then look at clarity and the repo
@@ -63,15 +69,15 @@ the other reviewer.
 Start a new pair of reviewers in each round. Do not reuse a reviewer from
 an earlier round. Do the steps in this order:
 
-1. Look for reviewers that still run. Call `t3_thread_list` with
-   `includeSubagents: true` and the statuses "starting", "running",
-   "queued", and "waiting". A reviewer of this thread has this thread as
+1. Look for reviewers from before. Call `t3_thread_list` with
+   `includeSubagents: true`. A reviewer of this thread has this thread as
    its `parentThreadId`, and a title that starts with "Claude reviewer "
-   or "Codex reviewer ".
-   - If it is for this round and this head SHA, wait for its result.
-     Do not start a new reviewer for it.
-   - If it is for an earlier round or an earlier head SHA, stop it with
-     `task_cancel`. Ignore its result.
+   or "Codex reviewer ". The title gives the round and the head SHA.
+   - For this round and this head SHA: if the reviewer finished, read
+     its result with `t3_thread_read`. If it runs, wait for its result.
+     Do not start a new reviewer in its place.
+   - For an earlier round or an earlier head SHA: if it runs, stop it
+     (item 8). Ignore its result.
 2. Call `orchestrator_capabilities` one time in the thread, before the
    first `delegate_task`. Set `target.providerInstanceId` to the Codex
    provider of the result. If the result has no Codex provider, the Codex
@@ -80,12 +86,16 @@ an earlier round. Do the steps in this order:
    - Use async mode (the default) and `role: "review"`.
    - Do not use `mode: "wait"`.
    - Use `isolation: "worktree"` when the code is in a local checkout.
-   - Use the title "Codex reviewer <ref> round <n>". Do not start the
-     title with "Review ".
+   - Use the title "Codex reviewer <ref> round <n> @<sha7>". Do not start
+     the title with "Review ".
    - Keep the `taskId`.
 4. In the same message, start the Claude reviewer with the `Agent` tool.
-   - Use the description "Claude reviewer <ref> round <n>".
-   - Use `isolation: "worktree"` when the code is in a local checkout.
+   - Use the description "Claude reviewer <ref> round <n> @<sha7>".
+   - Use `isolation: "worktree"` only when the working directory of this
+     session is the PR checkout. The worktree comes from that directory,
+     not from the path in item 1.3. In other cases, give the checkout
+     path in the brief.
+   - Keep the agent ID.
    - If you are not a Claude agent, start the Claude reviewer with
      `delegate_task` on the Claude provider, as in item 3.
 5. Wait for a result from both reviewers.
@@ -93,11 +103,14 @@ an earlier round. Do the steps in this order:
      Follow the `next` field of each task.
    - Do not poll a task with `task_status` while it runs.
    - When you have no other work, end your turn. A completion notice
-     wakes the thread.
+     or a new message wakes the thread.
 6. Do not post, and do not start the next round, while a reviewer of
    this round runs.
 7. If I tell you to stop or to pause, obey at once. Stop the reviewers
-   that run with `task_cancel`.
+   that run (item 8).
+8. To stop a reviewer, use the tool that started it:
+   - `delegate_task`: call `task_cancel` with the `taskId`.
+   - `Agent`: call `TaskStop` with the agent ID.
 
 ## 4. When a reviewer fails
 
@@ -107,12 +120,14 @@ A reviewer fails when one of these is true:
 - It returns no findings list. ("No findings" is a list.)
 - It reports "cannot access the code".
 - It asks a question or waits for an approval.
-- It runs for more than 30 minutes. Check this only when the thread
-  wakes. Use the `createdAt` of the reviewer in `t3_thread_list`.
+- It runs for more than 30 minutes. Use the `createdAt` of the reviewer
+  in `t3_thread_list`. Check this each time the thread wakes, for any
+  reason. The thread cannot check the limit while it sleeps, so a
+  reviewer that hangs blocks the round until the next wake.
 
 When a reviewer fails:
 
-1. Stop it with `task_cancel` if it still runs.
+1. Stop it if it still runs (item 3.8).
 2. If the cause is an ssh or `proxya8c` failure, do not start the
    reviewer again. Tell me, and wait until the connection works.
 3. In other cases, correct the cause if you can, and start that reviewer
@@ -135,7 +150,7 @@ Do this before you post anything on the PR.
 
 1. Run `git status --porcelain` again, in the same place as item 1.5.
    If the output changed, tell me which files changed. Do not discard a
-   change.
+   change. Stop the round and wait for me.
 2. Run `collect-feedback.py` again. Add the new items to the open
    feedback.
 3. Merge the findings that are the same into one finding.
@@ -154,11 +169,13 @@ step 7 of the skill. A result can be "not valid" with the reason.
 ## 6. Post the round
 
 1. Post the reconciled findings as one review with `scripts/post-review.py`
-   (step 4 of the skill). Give `--head <head SHA>` with the head SHA
+   (step 4 of the skill). Give `--head <head SHA>` with the full head SHA
    from item 1.2.
-2. Set `model` to the names of the models whose findings are in the
-   review, for example "Opus 5.5 + Codex". If you reviewed alone, give
-   only your model.
+2. Set `model` to the names of the models that returned a review in
+   this round, for example "Opus 5.5 + Codex". This also applies to a
+   round with no findings. If you reviewed alone, give only your model.
+   Use the same name in the replies and the results comment of the
+   round. Use your own model in the approval body.
 3. If the script stops because the head SHA changed, start the round
    again at step 1 of the skill. Use the same round number. After three
    restarts in one round, stop and tell me.
@@ -171,3 +188,5 @@ step 7 of the skill. A result can be "not valid" with the reason.
 - List the removed reviewer findings with the reason.
 - For the stop conditions of the skill, count only the reconciled
   findings.
+- A round in which you push a fix is not a round with no new findings.
+  The next round must review the fix.
