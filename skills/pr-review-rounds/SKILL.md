@@ -138,6 +138,7 @@ A PR is stacked when its base branch is the head branch of another open PR.
 ```json
 {
   "round": 2,
+  "model": "Opus 5.5",
   "note": "",
   "findings": [
     { "n": 1, "severity": "High", "path": "src/cache.ts", "line": 48,
@@ -157,9 +158,14 @@ A PR is stacked when its base branch is the head branch of another open PR.
 - `note` is optional. The script adds it to the "no new findings" comment.
   Use it only when a person waits for an answer. See
   `references/comment-style.md`.
+- `model` is required. Give the name of your model. The script starts
+  each comment with `🤖 <model> review:`.
 - The script adds the number and the severity: `1. **High**: ...`.
 - Use a suggestion block in `body` for a fix of a few lines.
 - Run with `--dry-run` first to see the review before you post it.
+
+Start each reply, results comment, and approval body that you post
+yourself with `🤖 <model> review:`. See `references/comment-style.md`.
 
 To reply in a thread, use
 `gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -f body=...`.

@@ -4,11 +4,20 @@ A person reads each comment. Write only what the reader needs to act on.
 
 These rules apply to the round comments and the replies. The approval body
 follows `approval.md`, and it can name the head commit and the evidence.
+The first rule also applies to the approval body.
 
+- Start each comment with the line `🤖 <model name> review:`, then an
+  empty line. Use the name of your model, for example
+  `🤖 Opus 5.5 review:`. This applies to each comment that you post on a
+  PR: the review body, each inline comment, each reply, the results
+  comment, and the approval body. `post-review.py` writes this line from
+  the `model` key of the findings file. Write it yourself in the other
+  comments.
 - Keep the comment short. Use a list, not a report with sections.
 - Do not use headings in a comment.
-- Start the review body of a round with the round number in plain text, for
-  example "Round 2: 3 findings, 2 inline." `post-review.py` writes this line.
+- After the model line, start the review body of a round with the round
+  number in plain text, for example "Round 2: 3 findings, 2 inline."
+  `post-review.py` writes this line.
 - Do not state what is always true. Each push passes the tests, so do not
   write "All tests pass" or "CI is green".
 - Do not write a "Test evidence" section, and do not list the CI checks.
@@ -36,6 +45,8 @@ follows `approval.md`, and it can name the head commit and the evidence.
 Example of a review body. Findings 1 and 2 are inline comments:
 
 ```markdown
+🤖 Opus 5.5 review:
+
 Round 2: 3 findings, 2 inline.
 
 3. **Medium**: the PR adds a cache, but the README still says that each
@@ -45,6 +56,8 @@ Round 2: 3 findings, 2 inline.
 Example of a full comment for a round with no findings:
 
 ```markdown
+🤖 Opus 5.5 review:
+
 Round 5: no new findings.
 ```
 
@@ -55,6 +68,8 @@ in the `note` key of the findings file.
 Example of a reply in the thread of finding 1:
 
 ```markdown
+🤖 Opus 5.5 review:
+
 Fixed in abc1234. A new test covers two locales.
 ```
 
@@ -62,6 +77,8 @@ Example of the results comment of a round. Items from a review body have
 the name of the reviewer:
 
 ```markdown
+🤖 Opus 5.5 review:
+
 Round 2 results:
 
 1. Fixed in abc1234.
