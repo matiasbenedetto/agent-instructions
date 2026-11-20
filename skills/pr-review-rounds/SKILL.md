@@ -203,8 +203,9 @@ When the loop stops, read `references/approval.md` and obey it.
 
 ## Evidence
 
-Give an evidence line in the chat summary and in the approval body. Name
-each kind of evidence and the commit it applies to. Use these kinds:
+Give an evidence line in the chat summary. Name each kind of evidence and
+the commit it applies to. In the approval body, write the evidence as a list
+of plain sentences, as `references/approval.md` tells. Use these kinds:
 
 | Kind | Meaning |
 |---|---|
