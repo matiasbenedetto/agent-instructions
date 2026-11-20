@@ -109,9 +109,12 @@ write these parts:
      static review, local tests, live: none".
 3. One line with separate links to the PR, its checks, and each base PR.
 4. A `<details>` block with the summary "Details" and these items:
-   - **Checks on `<short SHA>`:** the number of required checks that
-     pass, and each check that fails or has no result. Tell if GitHub
-     reports the PR as mergeable, and into which branch.
+   - **Checks on `<short SHA>`:** the number of required checks that pass.
+     Use `gh pr checks <number> --required` to find required checks with
+     results. Use the base branch rules to find required checks with no
+     result. If you cannot verify the count, say so. List each check that
+     fails or has no result. Give the merge state from GitHub and name
+     the base branch.
    - **Evidence:** one item for each kind of evidence, with its commit
      and what it showed. See "Evidence" in `SKILL.md`.
    - **Findings:** each finding that is "not valid" or "deferred", with
