@@ -77,16 +77,22 @@ do not put that condition in the list.
 
 ## Explain a missing approval
 
-When the last round has no new findings and you do not approve the PR,
-post one PR comment that tells why. This applies also when I am the
-author, or when a merge blocker stops the loop. Post it after the last
-round comment, with `gh pr comment <number> --body-file no-approval.md`.
+When you stop the loop without an approval, use the last round that you
+posted on the current head. If it reports no new findings, post one PR
+comment that tells why you did not approve. This rule also applies when
+a blocker stops the loop early. If the last round reports findings, or
+you posted no round on the current head, give the reason in the chat
+summary only.
+
+Post the comment after the last round comment. Use
+`gh pr comment <number> --body-file no-approval.md`.
 
 Start the body with the model line, as `comment-style.md` tells. Then
 write these parts:
 
-1. The line "Not approved: <reason>." Give each false condition from the
-   list above, in plain words. When I am the author, do not write that
+1. The line "Not approved: <reason>." Use plain words. Give each stop
+   condition from `SKILL.md` and each approval condition above that the
+   PR still needs to meet. When I am the author, do not write that
    condition. Write that the PR needs an approval from another reviewer.
 2. A list with these items:
    - **State:** the state and the head commit, for example "needs-action
