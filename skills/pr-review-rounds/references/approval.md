@@ -86,7 +86,8 @@ Start the body with the model line, as `comment-style.md` tells. Then
 write these parts:
 
 1. The line "Not approved: <reason>." Give each false condition from the
-   list above, in plain words.
+   list above, in plain words. When I am the author, do not write that
+   condition. Write that the PR needs an approval from another reviewer.
 2. A list with these items:
    - **State:** the state and the head commit, for example "needs-action
      on `abc1234`". Use `needs-action` when a person must act, and
@@ -111,8 +112,8 @@ write these parts:
      commit, tell why it is still correct. Omit this item otherwise.
 
 This comment has its own format. The rules of `comment-style.md` about CI
-and the evidence line do not apply to it. Do not repeat the findings of
-the earlier rounds. Post only one such comment for each head commit.
+and the evidence line do not apply to it. Do not repeat the fixed
+findings of the earlier rounds. Post only one such comment for each head commit.
 
 Example of `no-approval.md`:
 
