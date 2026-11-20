@@ -35,7 +35,9 @@ In this file:
      `scripts/repo-instructions.sh` and keep its output.
    - Otherwise, the script can read the wrong files. Check that the
      checkout has the head commit with `git cat-file -e <head SHA>^{commit}`.
-     If it does not, fetch the PR head first. Then make a temporary
+     If it does not, run `git fetch origin pull/<number>/head`. This
+     command changes no files. Run the check again. If it fails, stop
+     and tell me. Then make a temporary
      worktree at the head SHA with
      `git worktree add --detach <temp dir> <head SHA>`. Run the script
      with `<temp dir>` as its folder. Then run
@@ -56,7 +58,7 @@ Give the two reviewers the same brief. Put these items in it:
 - How to read the code (item 1.3), and the topic files to read.
 - The diff command: `git diff <base SHA>...<head SHA>`. Tell the
   reviewer to check that the checkout has the head SHA. If it does not,
-  the reviewer fetches it.
+  the reviewer runs `git fetch origin pull/<number>/head`.
 - If HEAD of the checkout is not the head SHA, or
   `git status --porcelain -uall` is not empty, the reviewer reads each file with
   `git show <head SHA>:<path>`, not from the disk.
