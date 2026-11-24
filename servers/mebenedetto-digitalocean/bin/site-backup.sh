@@ -138,7 +138,16 @@ backup_site() { # $1 = mode, $2 = site name
     || die "The database dump is not complete: $stamp.sql.gz.partial"
 
   # 2. Files. nice and ionice keep the sites fast during the backup.
-  nice -n 19 ionice -c3 tar -C "$base" "${exclude_args[@]}" -czf "$stamp.tar.gz.partial" "${paths[@]}"
+  # tar exits with code 1 when a file changes while tar reads it. The sites are
+  # live, so this can occur. The archive check below decides if the archive is good.
+  local rc=0
+  nice -n 19 ionice -c3 tar -C "$base" --warning=no-file-changed "${exclude_args[@]}" \
+    -czf "$stamp.tar.gz.partial" "${paths[@]}" || rc=$?
+  case $rc in
+    0) ;;
+    1) log "WARNING: some files changed while tar read them (tar exit code 1)." ;;
+    *) die "tar failed with exit code $rc: $stamp.tar.gz.partial" ;;
+  esac
   # Read the whole archive one time: this checks it, and counts the wp-content files.
   local members
   members=$(tar -tzf "$stamp.tar.gz.partial" | grep -c "^$name/wp-content/") \
@@ -189,10 +198,10 @@ main() {
     *) usage ;;
   esac
   [[ $# -eq 2 ]] || usage
-  HAVE_LOCK=1
 
   exec 9> "$LOCK_FILE"
   flock -n 9 || die "Another backup runs now (lock $LOCK_FILE)."
+  HAVE_LOCK=1
   trap 'die "A command failed at line $LINENO."' ERR
 
   local mode=$1 target=$2 row
