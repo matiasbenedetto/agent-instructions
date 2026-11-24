@@ -15,8 +15,10 @@ this file, obey this file and tell me in the report.
 
 - SSH: `ssh mebenedetto`. You log in as `root`. The host is a DigitalOcean
   droplet with the hostname `wp1`.
-- OS: Ubuntu 22.04 LTS. Apache 2.4, PHP 8.3 from the `ondrej/php` PPA,
-  MySQL 8.0, WP-CLI as a phar at `/usr/bin/wp`.
+- OS: Ubuntu 22.04 LTS. Apache 2.4, PHP 8.3 from
+  `https://packages.sury.org/php/` (apt source
+  `/etc/apt/sources.list.d/php.sources`), MySQL 8.0, WP-CLI as a phar at
+  `/usr/bin/wp`.
 - Security services: `ufw`, `fail2ban`, `unattended-upgrades`.
 - TLS: Let's Encrypt certificates. The `certbot` timer renews them.
 
