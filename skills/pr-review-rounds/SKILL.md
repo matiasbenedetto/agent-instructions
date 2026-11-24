@@ -80,13 +80,13 @@ A PR is stacked when its base branch is the head branch of another open PR.
      a branch that you rebase.
      - The PR has a conflict.
      - A change in the base branch breaks the PR.
-     - The base PR of a stack merged.
+     - The base PR of a stack merged after the last update of this branch.
      - The base branch of an open stacked PR has new commits.
    - Before a rebase, record these values:
      - `<old base ref>`: the value that you recorded before the fetch. If
-       the base PR of a stack merged, use the `headRefOid` of the base PR
-       from `gh pr view <base PR>`. If `origin/<base>` did not exist
-       before the fetch, use `<new base>`.
+       the base PR of a stack merged after the last update of this branch,
+       use the `headRefOid` of the base PR from `gh pr view <base PR>`. If
+       `origin/<base>` did not exist before the fetch, use `<new base>`.
      - `<old head SHA>`: after the fetch, the SHA of
        `<remote>/<head branch>`. It must be equal to
        `gh pr view --json headRefOid`. Rebase a branch that starts at this
