@@ -77,6 +77,8 @@ applies at the next run after you run `git pull` in `~/agent-instructions`.
 To add a task, add the file and a row in this table. Then create the task in
 T3 Code with the pointer prompt.
 
+`./check.sh` checks that each `scheduled-tasks/` file in this table exists.
+
 ## RTK import
 
 The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
