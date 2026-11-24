@@ -14,8 +14,13 @@ the repo first. Then copy it to the server (see "Change the files" below).
   (user `root`).
 - 1 vCPU, 1.9 GB RAM, no swap, 58 GB disk.
 - Ubuntu 22.04 LTS. Standard support ends in April 2027.
-- Apache 2.4, PHP 8.3 from the `ondrej/php` PPA, MySQL 8.0, WP-CLI as a phar
-  at `/usr/bin/wp`.
+- Apache 2.4, PHP 8.3 from `https://packages.sury.org/php/`, MySQL 8.0,
+  WP-CLI as a phar at `/usr/bin/wp`. The package `debsuryorg-repository-php`
+  makes the apt source `/etc/apt/sources.list.d/php.sources`. The old
+  `ondrej/php` PPA is frozen. Do not add it again.
+  After a move to a new Ubuntu release, run
+  `dpkg-reconfigure debsuryorg-repository-php` to change the `Suites` line
+  of `php.sources`.
 - Security: `ufw` (ports 22, 80, 443, 1022), `fail2ban`, `unattended-upgrades`.
 - TLS: Let's Encrypt. The `certbot` timer renews the certificates.
 - The server clock is UTC.
@@ -195,3 +200,12 @@ ssh mebenedetto 'chmod 700 /root/bin/site-backup.sh; chmod 644 /etc/cron.d/site-
   WP-Cron event, its Google Drive token, and `wp-content/updraft` (494 MB).
   The old script `/var/www/html/mebenedetto.com/backup-mysql.sh` deleted.
   `site-backup.sh` added.
+- 2026-11-24: The `ondrej/php` PPA is frozen, and `apt-get update` failed on
+  it. PHP now comes from `packages.sury.org/php` (package
+  `debsuryorg-repository-php`). The old PPA source file removed. A copy of
+  the old apt sources is in `/root/apt-backup-20261124/`. PHP updated from
+  8.3.36 to 8.3.37.
+- 2026-11-24: The old `ondrej/php` key `ondrej_ubuntu_php.gpg` removed from
+  `/etc/apt/trusted.gpg.d/` (copy in `/root/apt-backup-20261124/`).
+  `blog/wp-config-backup.php` (from 2023) moved out of `/var/www` to
+  `/root/old-files/blog_wp-config-backup.php`.
