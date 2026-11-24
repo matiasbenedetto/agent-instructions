@@ -65,8 +65,9 @@ Read /home/matias/agent-instructions/scheduled-tasks/<file>.md and obey all the 
 If you cannot read the file, stop and report the problem. Do nothing else.
 ```
 
-The task reads the file at the start of each run. Thus, a change to the file
-applies at the next run after it is on `main` in `~/agent-instructions`.
+The task reads the file from the checkout in `~/agent-instructions` at the
+start of each run. A merge on GitHub does not update that checkout. A change
+applies at the next run after you run `git pull` in `~/agent-instructions`.
 
 | File | T3 Code task | Project | Schedule |
 |---|---|---|---|
