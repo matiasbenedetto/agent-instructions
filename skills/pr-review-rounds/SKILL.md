@@ -76,9 +76,9 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - The repo or the PR already uses rebases.
      - A merge commit breaks the CI of the repo. In the wpcom codebase,
        `wpcut` rebases each commit, so always rebase there.
-   - Resolve conflicts, run the tests, and push.
    - Fetch the PR branch just before a rebase. Its head is the old head
      SHA.
+   - Resolve conflicts, run the tests, and push.
    - You can force-push a rebase without my approval when all of these
      conditions are true:
      - The push permission of the thread allows commits.
