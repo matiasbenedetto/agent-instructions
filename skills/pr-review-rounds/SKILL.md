@@ -57,12 +57,14 @@ A PR is stacked when its base branch is the head branch of another open PR.
   - A check result from before the newest commit of the base branch is
     stale. Wait for the checks on the new head.
   - Do not approve the PR. Tell me the merge and deploy order instead.
-- When the base PR merges, update this PR with its new base branch in
-  step 1. Then check each finding that you deferred to the base PR again.
-  - If you rebase and the base PR merged with a squash, run
-    `git rebase --onto origin/<new base> <old base tip>`. `<old base tip>`
-    is the last commit of the base PR in this branch. A plain rebase
-    replays each base commit and conflicts on it.
+- When the base PR merges, update this PR in step 1. Then check each
+  finding that you deferred to the base PR again.
+  - Find the new base branch with `gh pr view --json baseRefName`. If it
+    still names the branch of the merged base PR, ask me.
+  - If you rebase, and the base PR merged with a squash or with "rebase
+    and merge", run `git rebase --onto origin/<new base> <old base tip>`.
+    `<old base tip>` is the last commit of the base PR in this branch. A
+    plain rebase replays each base commit and can conflict on it.
 - When the base PR closes with no merge, stop and ask me.
 
 ## Steps in one round
@@ -76,24 +78,45 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - The repo or the PR already uses rebases.
      - A merge commit breaks the CI of the repo. In the wpcom codebase,
        `wpcut` rebases each commit, so always rebase there.
-   - Fetch the PR branch just before a rebase. Its head is the old head
-     SHA.
+   - Rebase only when one of these is true. In other rounds, do not update
+     a branch that you rebase.
+     - The PR has a conflict.
+     - A change in the base branch breaks the PR.
+     - The base PR of a stack merged.
+   - Before a rebase, fetch the PR branch, and record these values:
+     - `<old head SHA>`: the head of the PR branch.
+     - `<old base>`: the output of
+       `git merge-base <old head SHA> origin/<base>`. After a rebase with
+       `--onto`, use `<old base tip>`.
+     - `<new base>`: `origin/<base>`.
    - Resolve conflicts, run the tests, and push.
    - You can force-push a rebase without my approval when all of these
      conditions are true:
      - The push permission of the thread allows commits.
-     - The old branch has no merge commit. A rebase drops a merge commit
-       and its conflict resolution. If the branch has one, ask me.
-     - After the rebase,
-       `git range-diff <old base>..<old head SHA> <new base>..HEAD` shows
-       each commit of the old branch, with the same author. Only the
-       conflict resolutions can differ.
-     - You push with `git push --force-with-lease=<branch>:<old head SHA>`.
-       The push then fails if someone pushed after your fetch.
+     - Each commit in `<old base>..<old head SHA>` is from the PR author
+       or from you. If another person has a commit there, ask me.
+     - `git rev-list --merges <old base>..<old head SHA>` prints nothing.
+       A rebase drops a merge commit and its conflict resolution, and
+       `git range-diff` does not show merge commits. If the branch has a
+       merge commit, ask me.
+     - `git range-diff <old base>..<old head SHA> <new base>..HEAD` shows
+       each commit of the old branch, with the same author. Each commit
+       keeps its added and removed lines. Only conflict resolutions and
+       context lines can differ.
+     - You push with this command. `<remote>` is the remote of the PR head
+       branch. The push fails if someone pushed after your fetch.
+
+       ```bash
+       git push --force-with-lease=<head branch>:<old head SHA> \
+           <remote> HEAD:<head branch>
+       ```
    - In all other cases, do not force-push unless I approve it first.
    - After a force-push, tell the author in the results comment of the
-     round. Give the old head SHA and the new head SHA, and tell them to
-     reset their local branch before they push.
+     round. If the round has no results comment, use the `note` key of the
+     findings file. Give the old head SHA and the new head SHA. Tell the
+     author to run `git fetch`, and then
+     `git rebase --onto origin/<head branch> <old head SHA>` before they
+     push again.
 2. Collect all open feedback.
    - Run `scripts/collect-feedback.py <PR URL>`. Read all of its output.
    - Make each item a possible finding. This includes each item in a review
