@@ -84,9 +84,10 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - The push permission of the thread allows commits.
      - The old branch has no merge commit. A rebase drops a merge commit
        and its conflict resolution. If the branch has one, ask me.
-     - After the rebase, `git range-diff` shows each commit of the old
-       branch, with the same author. Only conflict resolutions and the
-       base commits can change.
+     - After the rebase,
+       `git range-diff <old base>..<old head SHA> <new base>..HEAD` shows
+       each commit of the old branch, with the same author. Only the
+       conflict resolutions can differ.
      - You push with `git push --force-with-lease=<branch>:<old head SHA>`.
        The push then fails if someone pushed after your fetch.
    - In all other cases, do not force-push unless I approve it first.
