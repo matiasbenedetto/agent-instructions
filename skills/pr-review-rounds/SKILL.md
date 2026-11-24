@@ -68,9 +68,7 @@ A PR is stacked when its base branch is the head branch of another open PR.
 1. Update the PR branch.
    - Find the base branch with `gh pr view --json baseRefName`. Do not assume
      `trunk` or `main`.
-   - Record the output of `git rev-parse origin/<base>` as
-     `<old base ref>`. Then fetch the remote, and merge the base branch into
-     the PR branch.
+   - Fetch the remote, then merge the base branch into the PR branch.
    - Rebase onto the base branch in place of the merge when one of these
      is true:
      - The repo or the PR already uses rebases.
@@ -82,23 +80,24 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - A change in the base branch breaks the PR.
      - The base PR of a stack merged after the last update of this branch.
      - The base branch of an open stacked PR has new commits.
-   - Before a rebase, record these values:
-     - `<old base ref>`: the value that you recorded before the fetch. If
-       the base PR of a stack merged after the last update of this branch,
-       use the `headRefOid` of the base PR from `gh pr view <base PR>`. If
-       `origin/<base>` did not exist before the fetch, use `<new base>`.
-     - `<old head SHA>`: after the fetch, the SHA of
-       `<remote>/<head branch>`. It must be equal to
-       `gh pr view --json headRefOid`. Rebase a branch that starts at this
-       SHA.
-     - `<old base>`: the output of
-       `git merge-base <old head SHA> <old base ref>`. For an open stacked
-       PR, use the output of
-       `git merge-base --fork-point origin/<base> <old head SHA>` in place
-       of it. That command reads the reflog, so a push or a fetch from
-       another worktree does not change the result. If it prints nothing,
-       ask me.
-     - `<new base>`: `origin/<base>`, after the fetch.
+   - Before a rebase, record these values after the fetch:
+     - `<old head SHA>`: the SHA of `<remote>/<head branch>`. It must be
+       equal to `gh pr view --json headRefOid`. Rebase a branch that starts
+       at this SHA.
+     - `<new base>`: `origin/<base>`.
+     - `<old base>`: the commit where this branch left its base.
+       - If the base is the default branch, use the output of
+         `git merge-base <old head SHA> <new base>`. The default branch
+         gets no force-push.
+       - For an open stacked PR, use the output of
+         `git merge-base --fork-point origin/<base> <old head SHA>`. That
+         command reads the reflog, so a push or a fetch from another
+         worktree does not change the result. If it prints nothing, ask
+         me.
+       - If the base PR of a stack merged after the last update of this
+         branch, use the output of
+         `git merge-base <old head SHA> <base PR head SHA>`. Get the base
+         PR head SHA from `gh pr view <base PR> --json headRefOid`.
    - Choose the form of the rebase:
      - If `git merge-base --is-ancestor <old base> <new base>` succeeds,
        run `git rebase <new base>`.
@@ -114,9 +113,12 @@ A PR is stacked when its base branch is the head branch of another open PR.
        `gh repo view --json defaultBranchRef`. For a stacked PR, and for a
        PR whose base PR merged after the last update of this branch, ask
        me before the force-push. The branch of a base PR can get a
-       force-push, and then `<old base ref>` can be stale.
+       force-push, and then `<old base>` can be wrong.
      - The rebase is a plain rebase. After a rebase with `--onto`, ask me
        before the force-push.
+     - `gh pr list --base <head branch> --state open` prints nothing. If
+       another open PR uses this branch as its base, ask me. A force-push
+       leaves that PR with the old commits of this branch.
      - `git rev-list <old base>..<old head SHA>` lists the same commits as
        `gh pr view --json commits`. If not, ask me.
      - Each commit in `<old base>..<old head SHA>` is from the PR author
