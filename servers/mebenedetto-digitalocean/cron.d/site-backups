@@ -1,0 +1,12 @@
+# Full backups of the WordPress sites. See /root/AGENTS.md.
+# The server clock is UTC. 06:00 UTC is 03:00 in Buenos Aires.
+# The script writes only errors to stdout, so cron sends an email to root only on a failure.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=root
+
+# mebenedetto.com: every Sunday at 06:00 UTC. The script keeps 4 backups (4 weeks).
+0 6 * * 0   root  /root/bin/site-backup.sh full mebenedetto
+
+# contactsheetdemo.mebenedetto.com: on day 1 of each month at 06:30 UTC. The script keeps 3 backups (3 months).
+30 6 1 * *  root  /root/bin/site-backup.sh full contactsheetdemo

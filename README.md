@@ -74,11 +74,22 @@ applies at the next run after you run `git pull` in `~/agent-instructions`.
 |---|---|---|---|
 | `scheduled-tasks/shepherd-reviews.md` | Reviews from sheperd | No project | Every 10 minutes |
 | `scheduled-tasks/wpcom-sandbox-worktree-cleanup.md` | Remove unused worktrees from WPCOM Sandbox | wpcom | Every 3 hours |
+| `scheduled-tasks/mebenedetto-server-updates.md` | Security updates on the mebenedetto server | mebenedetto | Every day at 12:00 |
 
 To add a task, add the file and a row in this table. Then create the task in
 T3 Code with the pointer prompt.
 
 `./check.sh` checks that each `scheduled-tasks/` file in this table exists.
+
+## Servers
+
+`servers/` has the instructions and the scripts of my servers. The master
+copy is in this repo. Each folder has an `AGENTS.md` that says where the files
+go on the server and how to copy them.
+
+| Folder | Server | Contents |
+|---|---|---|
+| `servers/mebenedetto-digitalocean/` | DigitalOcean droplet `wp1` (`ssh mebenedetto`) | `AGENTS.md` (copy at `/root/AGENTS.md`), `bin/site-backup.sh`, `cron.d/site-backups` |
 
 ## RTK import
 
