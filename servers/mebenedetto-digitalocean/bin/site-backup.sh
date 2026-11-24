@@ -49,6 +49,9 @@ EXCLUDES=(
 
 # log writes to the log file, and to the terminal only when a person runs the script.
 # die also writes to stderr, so cron sends an email to root when a backup fails.
+# die deletes the .partial files only when this run holds the lock. If another
+# run holds the lock, the .partial files are from that run.
+HAVE_LOCK=0
 log() {
   local line; line=$(printf '%s [%s] %s' "$(date '+%F %T')" "${SITE_NAME:-main}" "$*")
   echo "$line" >> "$LOG_FILE"
@@ -58,7 +61,7 @@ log() {
 die() {
   log "ERROR: $*"
   [[ -t 2 ]] || echo "site-backup.sh: ERROR: $*" >&2
-  rm -f -- "$BACKUP_ROOT"/*/*/*.partial
+  (( HAVE_LOCK )) && rm -f -- "$BACKUP_ROOT"/*/*/*.partial
   exit 1
 }
 
@@ -186,6 +189,7 @@ main() {
     *) usage ;;
   esac
   [[ $# -eq 2 ]] || usage
+  HAVE_LOCK=1
 
   exec 9> "$LOCK_FILE"
   flock -n 9 || die "Another backup runs now (lock $LOCK_FILE)."
