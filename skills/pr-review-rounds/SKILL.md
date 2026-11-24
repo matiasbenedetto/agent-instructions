@@ -57,8 +57,10 @@ A PR is stacked when its base branch is the head branch of another open PR.
   - A check result from before the newest commit of the base branch is
     stale. Wait for the checks on the new head.
   - Do not approve the PR. Tell me the merge and deploy order instead.
-- When the base PR merges, merge the base branch into this PR in step 1.
-  Then check each finding that you deferred to the base PR again.
+- When the base PR merges, update this PR in step 1. Then check each
+  finding that you deferred to the base PR again.
+  - Find the new base branch with `gh pr view --json baseRefName`. If it
+    still names the branch of the merged base PR, ask me.
 - When the base PR closes with no merge, stop and ask me.
 
 ## Steps in one round
@@ -67,9 +69,95 @@ A PR is stacked when its base branch is the head branch of another open PR.
    - Find the base branch with `gh pr view --json baseRefName`. Do not assume
      `trunk` or `main`.
    - Fetch the remote, then merge the base branch into the PR branch.
-   - Use a rebase only when the repo or the PR already uses rebases.
+   - Rebase onto the base branch in place of the merge when one of these
+     is true:
+     - The repo or the PR already uses rebases.
+     - A merge commit breaks the CI of the repo. In the wpcom codebase,
+       `wpcut` rebases each commit, so use a rebase there, not a merge.
+   - Rebase only when one of these is true. In other rounds, do not update
+     a branch that you rebase.
+     - The PR has a conflict.
+     - A change in the base branch breaks the PR.
+     - The base PR of a stack merged after the last update of this branch.
+       GitHub then changes the base of this PR. To find this case in a new
+       session, do these steps. If a step gives no clear result, ask me.
+       1. Get the old base branch from the timeline of this PR. Each item
+          gives `oldBase`:
+
+          ```bash
+          gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){pullRequest(number:<number>){timelineItems(itemTypes:[AUTOMATIC_BASE_CHANGE_SUCCEEDED_EVENT],last:5){nodes{... on AutomaticBaseChangeSucceededEvent{createdAt oldBase newBase}}}}}}'
+          ```
+       2. Find the merged base PR with
+          `gh pr list --head <oldBase> --state merged`.
+       3. Get `<merge commit>` from
+          `gh pr view <base PR> --json mergeCommit`. This branch did not
+          get the update yet when
+          `git merge-base --is-ancestor <merge commit> <old head SHA>`
+          fails.
+     - The base branch of an open stacked PR has new commits.
+   - Before a rebase, record these values after the fetch:
+     - `<old head SHA>`: the SHA of `<remote>/<head branch>`. It must be
+       equal to `gh pr view --json headRefOid`. Rebase a branch that starts
+       at this SHA.
+     - `<new base>`: `origin/<base>`.
+     - `<old base>`: the commit where this branch left its base.
+       - If the base is the default branch, use the output of
+         `git merge-base <old head SHA> <new base>`. The default branch
+         gets no force-push.
+       - For an open stacked PR, use the output of
+         `git merge-base --fork-point origin/<base> <old head SHA>`. That
+         command reads the reflog, so a push or a fetch from another
+         worktree does not change the result. If it prints nothing, ask
+         me.
+       - If the base PR of a stack merged after the last update of this
+         branch, use the output of
+         `git merge-base <old head SHA> <base PR head SHA>`. Get the base
+         PR head SHA from `gh pr view <base PR> --json headRefOid`.
+   - Choose the form of the rebase:
+     - If `git merge-base --is-ancestor <old base> <new base>` succeeds,
+       run `git rebase <new base>`.
+     - If it fails, the old base commits are not in the new base. For
+       example, the base PR merged with a squash, or its branch got a
+       force-push. A plain rebase replays those commits. Run
+       `git rebase --onto <new base> <old base>`.
    - Resolve conflicts, run the tests, and push.
-   - Do not force-push unless I approve it first.
+   - You can force-push a rebase without my approval when all of these
+     conditions are true:
+     - The push permission of the thread allows commits.
+     - The base branch is the default branch of the repo, from
+       `gh repo view --json defaultBranchRef`. For a stacked PR, and for a
+       PR whose base PR merged after the last update of this branch, ask
+       me before the force-push. The branch of a base PR can get a
+       force-push, and then `<old base>` can be wrong.
+     - The rebase is a plain rebase. After a rebase with `--onto`, ask me
+       before the force-push.
+     - `gh pr list --base <head branch> --state open` prints nothing. If
+       another open PR uses this branch as its base, ask me. A force-push
+       leaves that PR with the old commits of this branch.
+     - `git rev-list <old base>..<old head SHA>` lists the same commits as
+       `gh pr view --json commits`. If not, ask me.
+     - Each commit in `<old base>..<old head SHA>` is from the PR author
+       or from you. If another person has a commit there, ask me.
+     - `git rev-list --merges <old base>..<old head SHA>` prints nothing.
+       A rebase drops a merge commit and its conflict resolution, and
+       `git range-diff` does not show merge commits. If the branch has a
+       merge commit, ask me.
+     - `git range-diff <old base>..<old head SHA> <new base>..HEAD` shows
+       each commit of the old branch, with the same author. Each commit
+       keeps its added and removed lines. Only conflict resolutions and
+       context lines can differ.
+     - You push with this command. `<remote>` is the remote of the PR head
+       branch. The push fails if someone pushed after your fetch.
+
+       ```bash
+       git push --force-with-lease=<head branch>:<old head SHA> \
+           <remote> HEAD:<head branch>
+       ```
+   - In all other cases, do not force-push unless I approve it first.
+   - Right after a force-push, post a PR comment for the author. Give the
+     old head SHA and the new head SHA. Tell the author to run `git fetch`,
+     and then `git rebase --onto origin/<head branch> <old head SHA>`
+     before they push again.
 2. Collect all open feedback.
    - Run `scripts/collect-feedback.py <PR URL>`. Read all of its output.
    - Make each item a possible finding. This includes each item in a review
