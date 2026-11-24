@@ -80,8 +80,20 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - A change in the base branch breaks the PR.
      - The base PR of a stack merged after the last update of this branch.
        GitHub then changes the base of this PR. To find this case in a new
-       session, look for a `base_ref_changed` event after the last push in
-       `gh api --paginate repos/<owner>/<repo>/issues/<number>/timeline`.
+       session, do these steps. If a step gives no clear result, ask me.
+       1. Get the old base branch from the timeline of this PR. Each item
+          gives `oldBase`:
+
+          ```bash
+          gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){pullRequest(number:<number>){timelineItems(itemTypes:[AUTOMATIC_BASE_CHANGE_SUCCEEDED_EVENT],last:5){nodes{... on AutomaticBaseChangeSucceededEvent{createdAt oldBase newBase}}}}}}'
+          ```
+       2. Find the merged base PR with
+          `gh pr list --head <oldBase> --state merged`.
+       3. Get `<merge commit>` from
+          `gh pr view <base PR> --json mergeCommit`. This branch did not
+          get the update yet when
+          `git merge-base --is-ancestor <merge commit> <old head SHA>`
+          fails.
      - The base branch of an open stacked PR has new commits.
    - Before a rebase, record these values after the fetch:
      - `<old head SHA>`: the SHA of `<remote>/<head branch>`. It must be
