@@ -79,6 +79,9 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - The PR has a conflict.
      - A change in the base branch breaks the PR.
      - The base PR of a stack merged after the last update of this branch.
+       GitHub then changes the base of this PR. To find this case in a new
+       session, look for a `base_ref_changed` event after the last push in
+       `gh api --paginate repos/<owner>/<repo>/issues/<number>/timeline`.
      - The base branch of an open stacked PR has new commits.
    - Before a rebase, record these values after the fetch:
      - `<old head SHA>`: the SHA of `<remote>/<head branch>`. It must be
