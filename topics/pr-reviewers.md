@@ -53,8 +53,9 @@ If the `team` tool is not available, use this list (from 2026-11-24):
 
 ## Rules
 
-- If GitHub refuses a login, add the other logins, and tell me which login
-  failed and why.
+- If GitHub refuses a login, GitHub adds no reviewer from that command. Run
+  the command again without the refused login. Tell me which login failed
+  and why.
 - Do not ask me before you request the reviewers. This rule is my approval.
 - Request reviewers only on a PR that you open. Do not change the reviewers
   of a PR that another person opened.
