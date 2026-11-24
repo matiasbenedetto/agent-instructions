@@ -84,7 +84,9 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - A change in the base branch breaks the PR.
      - The base PR of a stack merged.
    - Before a rebase, fetch the PR branch, and record these values:
-     - `<old head SHA>`: the head of the PR branch.
+     - `<old head SHA>`: the SHA of `<remote>/<head branch>` after the
+       fetch. It must be equal to `gh pr view --json headRefOid`. Rebase a
+       branch that starts at this SHA.
      - `<old base>`: the output of
        `git merge-base <old head SHA> origin/<base>`. After a rebase with
        `--onto`, use `<old base tip>`.
