@@ -28,8 +28,9 @@ the comment that tells why you did not approve.
   rebase. Do not write "a rebase is not necessary". Write about it only when
   there is a conflict, or when a change in the base branch breaks the PR.
 - Do not write the head SHA, and do not write "No new commits since round 4".
-  Exception: after a force-push, give the old and the new head SHA, as
-  step 1 of `SKILL.md` tells.
+  Exception: the comment that step 1 of `SKILL.md` posts after a
+  force-push gives the old and the new head SHA, and can name the base
+  branch.
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
 - Do not write about the approval in a round comment. Do not write
