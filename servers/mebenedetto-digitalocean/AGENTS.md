@@ -18,6 +18,9 @@ the repo first. Then copy it to the server (see "Change the files" below).
   WP-CLI as a phar at `/usr/bin/wp`. The package `debsuryorg-repository-php`
   makes the apt source `/etc/apt/sources.list.d/php.sources`. The old
   `ondrej/php` PPA is frozen. Do not add it again.
+  After a move to a new Ubuntu release, run
+  `dpkg-reconfigure debsuryorg-repository-php` to change the `Suites` line
+  of `php.sources`.
 - Security: `ufw` (ports 22, 80, 443, 1022), `fail2ban`, `unattended-upgrades`.
 - TLS: Let's Encrypt. The `certbot` timer renews the certificates.
 - The server clock is UTC.
