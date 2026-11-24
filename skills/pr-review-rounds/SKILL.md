@@ -67,9 +67,26 @@ A PR is stacked when its base branch is the head branch of another open PR.
    - Find the base branch with `gh pr view --json baseRefName`. Do not assume
      `trunk` or `main`.
    - Fetch the remote, then merge the base branch into the PR branch.
-   - Use a rebase only when the repo or the PR already uses rebases.
+   - Rebase onto the base branch in place of the merge when one of these
+     is true:
+     - The repo or the PR already uses rebases.
+     - A merge commit breaks the CI of the repo. In the wpcom codebase,
+       `wpcut` rebases each commit, so always rebase there.
    - Resolve conflicts, run the tests, and push.
-   - Do not force-push unless I approve it first.
+   - Do not force-push a merge or any other change unless I approve it
+     first.
+   - You can force-push a rebase without my approval when all of these
+     conditions are true:
+     - The push permission of the thread allows commits.
+     - The PR branch does not have commits that are newer than your last
+       fetch.
+     - After the rebase, `git range-diff` shows each commit of the old
+       branch, with the same author. Only conflict resolutions and the
+       base commits can change.
+     - You push with `git push --force-with-lease=<branch>:<old head SHA>`.
+   - After a force-push, tell the author in the results comment of the
+     round. Give the old head SHA and the new head SHA, and tell them to
+     reset their local branch before they push.
 2. Collect all open feedback.
    - Run `scripts/collect-feedback.py <PR URL>`. Read all of its output.
    - Make each item a possible finding. This includes each item in a review
