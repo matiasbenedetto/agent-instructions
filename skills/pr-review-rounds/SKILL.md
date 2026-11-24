@@ -92,7 +92,12 @@ A PR is stacked when its base branch is the head branch of another open PR.
        `gh pr view --json headRefOid`. Rebase a branch that starts at this
        SHA.
      - `<old base>`: the output of
-       `git merge-base <old head SHA> <old base ref>`.
+       `git merge-base <old head SHA> <old base ref>`. For an open stacked
+       PR, use the output of
+       `git merge-base --fork-point origin/<base> <old head SHA>` in place
+       of it. That command reads the reflog, so a push or a fetch from
+       another worktree does not change the result. If it prints nothing,
+       ask me.
      - `<new base>`: `origin/<base>`, after the fetch.
    - Choose the form of the rebase:
      - If `git merge-base --is-ancestor <old base> <new base>` succeeds,
