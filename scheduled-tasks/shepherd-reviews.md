@@ -5,7 +5,7 @@ Make sure that the shepherd MCP runs. It uses http://127.0.0.1:5050/mcp.
 3. Check the port again, up to 30 seconds.
 4. If the shepherd tools are not available in this session, report the problem and end the run. Start no thread and send no message.
 
-Check the pending reviews I have. Start a new T3 thread for each review I have pending, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
+Check the pending reviews I have, and the PRs that request the review of a team member individually (section A). Start a new T3 thread for each of these PRs, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
 
 This task runs every 10 minutes, so most runs must start nothing and send nothing.
 
