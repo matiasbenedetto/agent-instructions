@@ -61,10 +61,6 @@ A PR is stacked when its base branch is the head branch of another open PR.
   finding that you deferred to the base PR again.
   - Find the new base branch with `gh pr view --json baseRefName`. If it
     still names the branch of the merged base PR, ask me.
-  - If you rebase, and the base PR merged with a squash or with "rebase
-    and merge", run `git rebase --onto origin/<new base> <old base tip>`.
-    `<old base tip>` is the last commit of the base PR in this branch. A
-    plain rebase replays each base commit and can conflict on it.
 - When the base PR closes with no merge, stop and ask me.
 
 ## Steps in one round
@@ -72,7 +68,9 @@ A PR is stacked when its base branch is the head branch of another open PR.
 1. Update the PR branch.
    - Find the base branch with `gh pr view --json baseRefName`. Do not assume
      `trunk` or `main`.
-   - Fetch the remote, then merge the base branch into the PR branch.
+   - Record the output of `git rev-parse origin/<base>` as
+     `<old base ref>`. Then fetch the remote, and merge the base branch into
+     the PR branch.
    - Rebase onto the base branch in place of the merge when one of these
      is true:
      - The repo or the PR already uses rebases.
@@ -83,20 +81,32 @@ A PR is stacked when its base branch is the head branch of another open PR.
      - The PR has a conflict.
      - A change in the base branch breaks the PR.
      - The base PR of a stack merged.
-   - Before a rebase, fetch the PR branch, and record these values:
-     - `<old head SHA>`: the SHA of `<remote>/<head branch>` after the
-       fetch. It must be equal to `gh pr view --json headRefOid`. Rebase a
-       branch that starts at this SHA.
+     - The base branch of an open stacked PR has new commits.
+   - Before a rebase, record these values:
+     - `<old base ref>`: the value that you recorded before the fetch. If
+       the base PR of a stack merged, use the `headRefOid` of the base PR
+       from `gh pr view <base PR>`. If `origin/<base>` did not exist
+       before the fetch, use `<new base>`.
+     - `<old head SHA>`: after the fetch, the SHA of
+       `<remote>/<head branch>`. It must be equal to
+       `gh pr view --json headRefOid`. Rebase a branch that starts at this
+       SHA.
      - `<old base>`: the output of
-       `git merge-base <old head SHA> origin/<base>`. After a rebase with
-       `--onto`, use `<old base tip>`.
-     - `<new base>`: `origin/<base>`.
+       `git merge-base <old head SHA> <old base ref>`.
+     - `<new base>`: `origin/<base>`, after the fetch.
+   - Choose the form of the rebase:
+     - If `git merge-base --is-ancestor <old base> <new base>` succeeds,
+       run `git rebase <new base>`.
+     - If it fails, the old base commits are not in the new base. For
+       example, the base PR merged with a squash, or its branch got a
+       force-push. A plain rebase replays those commits. Run
+       `git rebase --onto <new base> <old base>`.
    - Resolve conflicts, run the tests, and push.
    - You can force-push a rebase without my approval when all of these
      conditions are true:
      - The push permission of the thread allows commits.
-     - The rebase is a plain rebase, not a rebase with `--onto`. After a
-       rebase with `--onto`, ask me before the force-push.
+     - The rebase is a plain rebase. After a rebase with `--onto`, ask me
+       before the force-push.
      - `git rev-list <old base>..<old head SHA>` lists the same commits as
        `gh pr view --json commits`. If not, ask me.
      - Each commit in `<old base>..<old head SHA>` is from the PR author
