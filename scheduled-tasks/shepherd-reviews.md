@@ -7,7 +7,7 @@ Make sure that the shepherd MCP runs. It uses http://127.0.0.1:5050/mcp.
 
 Check the pending reviews I have. Start a new T3 thread for each review I have pending, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
 
-This task runs every 15 minutes, so most runs must start nothing and send nothing.
+This task runs every 10 minutes, so most runs must start nothing and send nothing.
 
 ## A. Get the data
 
