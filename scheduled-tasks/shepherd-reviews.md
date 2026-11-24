@@ -5,7 +5,7 @@ Make sure that the shepherd MCP runs. It uses http://127.0.0.1:5050/mcp.
 3. Check the port again, up to 30 seconds.
 4. If the shepherd tools are not available in this session, report the problem and end the run. Start no thread and send no message.
 
-Check the pending reviews I have. Start a new T3 thread for each review I have pending, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
+Check the pending reviews I have, and the PRs that request the review of a team member individually (section A). Start a new T3 thread for each of these PRs, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
 
 This task runs every 10 minutes, so most runs must start nothing and send nothing.
 
@@ -13,6 +13,8 @@ This task runs every 10 minutes, so most runs must start nothing and send nothin
 
 1. Call the shepherd `review_queue` tool.
 2. Call the shepherd `team` tool. Keep the list of team members and their logins. Keep the `pushPolicy` of each person and of each repo.
+3. For each team member other than me (`me` in the `team` result), call the shepherd `review_queue` tool with `person` set to the member's `id`. From each result, keep only the PRs whose `waitingBecause` contains "requested". This is a PR that requests the review of that team member individually. Ignore all other PRs in these results.
+4. Make one list of PRs: the PRs from step 1, plus the PRs from step 3. Use the PR URL to remove duplicates.
 
 ## L. Limit: max 5 active reviews at the same time
 
@@ -45,7 +47,7 @@ In each review round, use two independent reviewers (Claude and Codex), and reco
 
 ## B. Rules to avoid duplicate threads
 
-1. Do the steps below for each PR in my shepherd review queue. This includes my own PRs.
+1. Do the steps below for each PR in the list from section A.4. This includes my own PRs.
    - Skip a PR if its "created" date in the shepherd review queue is more than 10 days before the current date and time. Do not start a thread for it, do not send a message for it, and do not do the duplicate checks for it.
 2. Before you start a thread for a PR, check if a thread for it already exists. Do both checks, across all projects:
    - t3_thread_list with allProjects: true, includeSubagents: false, and titleContains: "Review <ref>:" (for example "Review engine#193:"). Include settled, completed, and interrupted threads.
@@ -128,3 +130,5 @@ End the run with a short list:
 - The PRs and threads that wait for a free slot.
 - The PRs you skipped, with the link to the thread that already exists.
 - The PRs you skipped because they are older than 10 days.
+
+In this list, mark each PR from A.3 with the names of the team members whose review it requests.
