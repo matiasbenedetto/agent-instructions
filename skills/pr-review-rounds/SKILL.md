@@ -105,6 +105,10 @@ A PR is stacked when its base branch is the head branch of another open PR.
    - You can force-push a rebase without my approval when all of these
      conditions are true:
      - The push permission of the thread allows commits.
+     - The base branch is the default branch of the repo, from
+       `gh repo view --json defaultBranchRef`. For a stacked PR, ask me
+       before the force-push. The base branch of a stack can get a
+       force-push, and then `<old base ref>` can be stale.
      - The rebase is a plain rebase. After a rebase with `--onto`, ask me
        before the force-push.
      - `git rev-list <old base>..<old head SHA>` lists the same commits as
