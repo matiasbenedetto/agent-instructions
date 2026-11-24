@@ -28,6 +28,8 @@ the comment that tells why you did not approve.
   rebase. Do not write "a rebase is not necessary". Write about it only when
   there is a conflict, or when a change in the base branch breaks the PR.
 - Do not write the head SHA, and do not write "No new commits since round 4".
+  Exception: after a force-push, give the old and the new head SHA, as
+  step 1 of `SKILL.md` tells.
 - Do not write a summary of the earlier rounds. The earlier comments already
   show them.
 - Do not write about the approval in a round comment. Do not write
@@ -60,7 +62,8 @@ Round 5: no new findings.
 
 Add one more line only if a person waits for an answer, for example
 "The question to @<login> about the retry limit is still open." Put that line
-in the `note` key of the findings file.
+in the `note` key of the findings file. After a force-push, also put the
+notice of step 1 of `SKILL.md` in the `note` key.
 
 Example of a reply in the thread of finding 1:
 
