@@ -62,8 +62,7 @@ Round 5: no new findings.
 
 Add one more line only if a person waits for an answer, for example
 "The question to @<login> about the retry limit is still open." Put that line
-in the `note` key of the findings file. After a force-push, also put the
-notice of step 1 of `SKILL.md` in the `note` key.
+in the `note` key of the findings file.
 
 Example of a reply in the thread of finding 1:
 

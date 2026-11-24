@@ -117,12 +117,10 @@ A PR is stacked when its base branch is the head branch of another open PR.
            <remote> HEAD:<head branch>
        ```
    - In all other cases, do not force-push unless I approve it first.
-   - After a force-push, tell the author in the results comment of the
-     round. If the round has no results comment, use the `note` key of the
-     findings file. Give the old head SHA and the new head SHA. Tell the
-     author to run `git fetch`, and then
-     `git rebase --onto origin/<head branch> <old head SHA>` before they
-     push again.
+   - Right after a force-push, post a PR comment for the author. Give the
+     old head SHA and the new head SHA. Tell the author to run `git fetch`,
+     and then `git rebase --onto origin/<head branch> <old head SHA>`
+     before they push again.
 2. Collect all open feedback.
    - Run `scripts/collect-feedback.py <PR URL>`. Read all of its output.
    - Make each item a possible finding. This includes each item in a review
