@@ -57,8 +57,12 @@ A PR is stacked when its base branch is the head branch of another open PR.
   - A check result from before the newest commit of the base branch is
     stale. Wait for the checks on the new head.
   - Do not approve the PR. Tell me the merge and deploy order instead.
-- When the base PR merges, merge the base branch into this PR in step 1.
-  Then check each finding that you deferred to the base PR again.
+- When the base PR merges, update this PR with its new base branch in
+  step 1. Then check each finding that you deferred to the base PR again.
+  - If you rebase and the base PR merged with a squash, run
+    `git rebase --onto origin/<new base> <old base tip>`. `<old base tip>`
+    is the last commit of the base PR in this branch. A plain rebase
+    replays each base commit and conflicts on it.
 - When the base PR closes with no merge, stop and ask me.
 
 ## Steps in one round
