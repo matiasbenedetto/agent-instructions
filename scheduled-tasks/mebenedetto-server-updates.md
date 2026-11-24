@@ -129,9 +129,11 @@ Do not make a `full` backup. `cron` makes the full backups (see
       `wp plugin install <slug> --version=<old version> --force`.
    3. Check the site again.
    4. If the site still fails, restore the code from the `pre-update` backup
-      of step 2. Follow "Restore a site" in `/root/AGENTS.md`. Restore the
-      database only if `wp core update-db` changed it and the site still
-      fails.
+      of step 2. Follow "Restore one plugin or theme" in `/root/AGENTS.md`.
+      Do not make the `full` backup that "Restore a site" asks for. The
+      `pre-update` backup of step 2 is the backup of the state before the
+      updates. Restore the database only if `wp core update-db` changed it
+      and the site still fails.
    5. Report what you did.
 
 ## 6. Reboot if necessary

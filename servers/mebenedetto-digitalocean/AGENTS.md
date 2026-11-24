@@ -122,13 +122,25 @@ current state first, so that you can go back.
    tar -xzf /var/backups/sites/mebenedetto/full/<file>.tar.gz -C /var/www/html/mebenedetto.com
    ```
 
-   To restore one plugin only, give its path:
-
-   ```bash
-   tar -xzf <file>.tar.gz -C /var/www/html/mebenedetto.com blog/wp-content/plugins/<slug>
-   ```
-
 4. Check the site: `curl -sL -o /dev/null -w '%{http_code}' https://mebenedetto.com/blog/`.
+
+### Restore one plugin or theme
+
+`tar -xzf` does not delete files. If you extract over the current folder,
+the files that a new version added stay there. Move the current folder out
+of `/var/www` first. This example restores a plugin of `mebenedetto`:
+
+```bash
+mkdir -p /root/restore-old
+mv /var/www/html/mebenedetto.com/blog/wp-content/plugins/<slug> /root/restore-old/<slug>-$(date +%Y%m%d-%H%M%S)
+tar -xzf <file>.tar.gz -C /var/www/html/mebenedetto.com blog/wp-content/plugins/<slug>
+```
+
+Use a `pre-update` or a `full` archive. For a theme, use
+`wp-content/themes/<slug>`. For `contactsheetdemo`, extract in
+`/var/www/html` and start the path with `contactsheetdemo.mebenedetto.com/`.
+Then check the site. Delete the folder in `/root/restore-old` when the site
+works.
 
 To test a database dump with no risk, load it into a temporary database:
 
