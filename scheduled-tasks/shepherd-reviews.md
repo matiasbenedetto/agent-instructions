@@ -14,7 +14,7 @@ This task runs every 10 minutes, so most runs must start nothing and send nothin
 1. Call the shepherd `review_queue` tool.
 2. Call the shepherd `team` tool. Keep the list of team members and their logins. Keep the `pushPolicy` of each person and of each repo.
 3. For each team member other than me (`me` in the `team` result), call the shepherd `review_queue` tool with `person` set to the member's `id`. From each result, keep only the PRs whose `waitingBecause` contains "requested". This is a PR that requests the review of that team member individually. Ignore all other PRs in these results.
-4. Make one list of PRs: the PRs from step 1, plus the PRs from step 3. Use the PR URL to remove duplicates. In the report, mark each PR from step 3 with the name of the team member whose review it requests.
+4. Make one list of PRs: the PRs from step 1, plus the PRs from step 3. Use the PR URL to remove duplicates.
 
 ## L. Limit: max 5 active reviews at the same time
 
@@ -130,3 +130,5 @@ End the run with a short list:
 - The PRs and threads that wait for a free slot.
 - The PRs you skipped, with the link to the thread that already exists.
 - The PRs you skipped because they are older than 10 days.
+
+In this list, mark each PR from A.3 with the names of the team members whose review it requests.
