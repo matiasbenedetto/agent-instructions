@@ -55,6 +55,30 @@ Claude Code and Codex find the skill through these links:
 `./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists, and
 that each skill has both links.
 
+## Scheduled tasks
+
+The prompts of the T3 Code scheduled tasks are in `scheduled-tasks/`. The
+prompt in the T3 Code app is only a pointer to the file:
+
+```
+Read /home/matias/agent-instructions/scheduled-tasks/<file>.md and obey all the instructions in it.
+If you cannot read the file, stop and report the problem. Do nothing else.
+```
+
+The task reads the file from the checkout in `~/agent-instructions` at the
+start of each run. A merge on GitHub does not update that checkout. A change
+applies at the next run after you run `git pull` in `~/agent-instructions`.
+
+| File | T3 Code task | Project | Schedule |
+|---|---|---|---|
+| `scheduled-tasks/shepherd-reviews.md` | Reviews from sheperd | No project | Every 10 minutes |
+| `scheduled-tasks/wpcom-sandbox-worktree-cleanup.md` | Remove unused worktrees from WPCOM Sandbox | wpcom | Every 3 hours |
+
+To add a task, add the file and a row in this table. Then create the task in
+T3 Code with the pointer prompt.
+
+`./check.sh` checks that each `scheduled-tasks/` file in this table exists.
+
 ## RTK import
 
 The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads

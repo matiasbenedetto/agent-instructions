@@ -52,6 +52,17 @@ while IFS= read -r topic; do
 	fi
 done < <(grep -oE "$repo/(topics/[A-Za-z0-9._-]+|skills/[A-Za-z0-9._-]+/SKILL)\.md" "$repo/AGENTS.md" | sort -u)
 
+# Each scheduled task prompt named in README.md must exist. The T3 Code
+# tasks read these files at each run.
+while IFS= read -r prompt; do
+	if [ -f "$repo/$prompt" ]; then
+		echo "ok       $repo/$prompt"
+	else
+		echo "MISSING  $repo/$prompt (named in README.md)"
+		status=1
+	fi
+done < <(grep -oE "scheduled-tasks/[A-Za-z0-9._-]+\.md" "$repo/README.md" | sort -u)
+
 # Each skill in this repo must have a link in each skill folder of an agent.
 for skill in "$repo"/skills/*/; do
 	# With no skill, the glob stays as the text "skills/*/".
