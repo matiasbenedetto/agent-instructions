@@ -39,10 +39,8 @@ PR_REVIEWERS_GHE_PROXY=socks5h://127.0.0.1:8080 bash \
 Run it once after all the posts of a review round. Tell me only when the
 script requests the team again or fails.
 
-The script comes from Automattic/team-skills-big-river#15. If the file does
-not exist, update the checkout as the README tells. If it still does not
-exist, that PR is not merged yet. Then tell me that your review can clear the
-team request.
+If a script does not exist, update the checkout as the README tells. If it
+still does not exist, stop and tell me.
 
 ## Rules
 
