@@ -1,61 +1,49 @@
-# Reviewers for a new PR
+# Big River reviewers on a PR
 
-After you open a PR in a repo of the `WordPress` org or the `Automattic` org,
-request reviewers. This applies on `github.com` and on `github.a8c.com`.
+The rules and the scripts are in the `pr-reviewers` skill of the Big River
+repo. Read and obey:
 
-## Steps
+`/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/SKILL.md`
 
-1. Open the PR.
-2. Request a review from the team `Automattic/big-river`:
+That checkout stays on `origin/trunk`. See "Skills from other repos" in
+`/home/matias/agent-instructions/README.md`. Run the scripts of the skill from
+that checkout, with their absolute path.
 
-   ```bash
-   gh pr edit <number> --repo <owner>/<repo> --add-reviewer Automattic/big-river
-   ```
+On `github.a8c.com`, obey
+`/home/matias/agent-instructions/topics/github-enterprise.md`. Give the proxy
+to the scripts with `PR_REVIEWERS_GHE_PROXY=socks5h://127.0.0.1:8080`.
 
-   On `github.a8c.com`, obey
-   `/home/matias/agent-instructions/topics/github-enterprise.md` for `gh`.
-3. Make sure that the request is on the PR:
+## After you open a PR
 
-   ```bash
-   gh pr view <number> --repo <owner>/<repo> --json reviewRequests
-   ```
+Run the `pr-reviewers` script on the PR. It requests `Automattic/big-river`,
+or each team member when GitHub refuses the team. Tell me which reviewers
+are on the PR.
 
-4. If step 2 fails, or step 3 does not show the team, request a review from
-   each team member. Use the logins for the host of the repo. Put all the
-   logins in one command:
+```bash
+PR_REVIEWERS_GHE_PROXY=socks5h://127.0.0.1:8080 bash \
+    /home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/pr-reviewers <PR URL>
+```
 
-   ```bash
-   gh pr edit <number> --repo <owner>/<repo> \
-       --add-reviewer <login1>,<login2>,<login3>,<login4>,<login5>
-   ```
+## After you post a review or a review thread reply
 
-5. Do step 3 again. Tell me which reviewers are on the PR.
+A review from my account counts for `Automattic/big-river`, and GitHub then
+clears the team request. This also applies to a `COMMENT` review, an
+approval, and a reply in a review thread. After you post one of them on a PR
+in the `Automattic` org, run the `restore-team` script:
 
-The team request fails in a repo of the `WordPress` org, because
-`Automattic/big-river` belongs to a different org. In that org, go to step 4
-directly.
+```bash
+PR_REVIEWERS_GHE_PROXY=socks5h://127.0.0.1:8080 bash \
+    /home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/restore-team <PR URL>
+```
 
-## Team members
+Run it once after all the posts of a review round. Tell me only when the
+script requests the team again or fails.
 
-Get the current list from the shepherd MCP tool `team`. Use its `logins` for
-the host of the repo. Do not add `me` (`matias`), because GitHub does not
-let the author review the PR.
-
-If the `team` tool is not available, use this list (from 2026-11-24):
-
-| Name | `github.com` | `github.a8c.com` |
-|---|---|---|
-| Matt Batchelder | `borkweb` | `mtbatchelder` |
-| Miguel Lezama | `lezama` | `migueluy` |
-| Wesley Fantinel | `wesleyfantinel` | `wesleyfantinel` |
-| Julien Verneaut | `jverneaut` | `jverneaut` |
-| João Heringer | `jcheringer` | `jcheringer` |
+If a script does not exist, update the checkout as the README tells. If it
+still does not exist, tell me, and continue the task.
 
 ## Rules
 
-- If GitHub refuses a login, GitHub adds no reviewer from that command. Run
-  the command again without the refused login. Tell me which login failed
-  and why.
-- Do not ask me before you request the reviewers. This rule is my approval.
-- Request reviewers only on a PR that you open. Do not change the reviewers
-  of a PR that another person opened.
+- Do not ask me before you run the scripts. This rule is my approval.
+- Request reviewers only on a PR that you open. The `restore-team` script is
+  the one exception, as the skill tells.

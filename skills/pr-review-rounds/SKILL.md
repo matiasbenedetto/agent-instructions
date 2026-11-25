@@ -220,6 +220,9 @@ A PR is stacked when its base branch is the head branch of another open PR.
      resolve the thread when the fix is in the branch.
    - If a fix changes the UI, add new "before" and "after" screenshots. See
      `/home/matias/agent-instructions/topics/ui-screenshots.md`.
+   - On a PR in the `Automattic` org, a review or a thread reply from my
+     account can clear the team request. After the last post of the round,
+     obey `/home/matias/agent-instructions/topics/pr-reviewers.md`.
 8. Start the next round at step 1.
 
 ## Findings file

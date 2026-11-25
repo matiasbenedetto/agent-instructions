@@ -91,6 +91,7 @@ session. Do not work from memory of an earlier session.
 | Write or update the review handoff comment of a PR | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff/SKILL.md` |
 | Open a PR, or push a commit to a PR, when the change can change what a user sees; or take a screenshot or record a video as test evidence | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
 | Open a PR in a repo of the `WordPress` org or the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
+| Post a review or a review thread reply on a PR in the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
 | Do any task in a web browser | `/home/matias/agent-instructions/topics/browser-work.md` |
 | Create a site on WordPress.com to test or review a change | `/home/matias/agent-instructions/topics/wpcom-site-setup.md` |
 

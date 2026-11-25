@@ -71,6 +71,9 @@ Rollout: turn on the flag after the support team reviews the new text.
 
 Do not repeat the findings of the earlier rounds.
 
+On a PR in the `Automattic` org, the approval can clear the team request.
+After the approval, obey `/home/matias/agent-instructions/topics/pr-reviewers.md`.
+
 If one condition is false, do not approve. Put the condition that stops
 the approval in the list of items that wait for me. If I am the author,
 do not put that condition in the list.

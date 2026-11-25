@@ -95,6 +95,21 @@ for skill in "${external_skills[@]}"; do
 	done
 done
 
+# Files from another repo that a topic uses directly, with no link.
+external_files=(
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/SKILL.md"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/pr-reviewers"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/restore-team"
+)
+for file in "${external_files[@]}"; do
+	if [ -f "$file" ]; then
+		echo "ok       $file"
+	else
+		echo "MISSING  $file (a file from another repo)"
+		status=1
+	fi
+done
+
 if ! git -C "$repo" diff --quiet; then
 	echo "CHANGED  the repo has uncommitted changes:"
 	git -C "$repo" diff --stat
