@@ -56,6 +56,30 @@ Claude Code and Codex find the skill through these links:
 `./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists, and
 that each skill has both links.
 
+### Skills from other repos
+
+The `pr-review-handoff` skill comes from the Big River repo, with no change.
+A separate worktree keeps it on `origin/trunk`, so a branch change in the main
+clone does not change the skill:
+
+```
+~/.claude/skills/pr-review-handoff ─┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff
+~/.agents/skills/pr-review-handoff ─┘
+```
+
+Claude Code, Codex and Gemini CLI load the skill through these links. The
+`AGENTS.md` table also names its `SKILL.md`, for agents with no skill support.
+To get the latest version, run:
+
+```bash
+git -C ~/dev/a8c/team-skills-big-river-trunk fetch origin
+git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
+```
+
+`./check.sh` checks the `SKILL.md`, its row in `AGENTS.md`, and both links of
+each skill in its `external_skills` list. When you add a skill from another
+repo, add its folder to that list.
+
 ## Scheduled tasks
 
 The prompts of the T3 Code scheduled tasks are in `scheduled-tasks/`. The

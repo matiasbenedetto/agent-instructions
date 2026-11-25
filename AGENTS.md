@@ -88,6 +88,7 @@ session. Do not work from memory of an earlier session.
 | Run `gh`, `curl`, or an API call to `github.a8c.com`, or work in a repo with an `origin` on `github.a8c.com` | `/home/matias/agent-instructions/topics/github-enterprise.md` |
 | Run `ssh wpcom-sandbox`, or work on wpcom code or "the wpcom checkout" | `/home/matias/agent-instructions/topics/wpcom-sandbox.md` |
 | Review a PR, or "do review rounds" | `/home/matias/agent-instructions/skills/pr-review-rounds/SKILL.md` |
+| Write or update the review handoff comment of a PR | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff/SKILL.md` |
 | Open a PR, or push a commit to a PR, when the change can change what a user sees; or take a screenshot or record a video as test evidence | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
 | Open a PR in a repo of the `WordPress` org or the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
 | Do any task in a web browser | `/home/matias/agent-instructions/topics/browser-work.md` |
