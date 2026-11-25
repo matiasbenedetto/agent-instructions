@@ -40,7 +40,7 @@ Run it once after all the posts of a review round. Tell me only when the
 script requests the team again or fails.
 
 If a script does not exist, update the checkout as the README tells. If it
-still does not exist, stop and tell me.
+still does not exist, tell me, and continue the task.
 
 ## Rules
 
