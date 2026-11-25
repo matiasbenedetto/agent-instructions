@@ -33,7 +33,7 @@ not load it.
 | `topics/wpcom-sandbox.md` | The wpcom sandbox and its `ssh` connection |
 | `topics/pr-review-rounds.md` | A pointer to the `pr-review-rounds` skill |
 | `topics/ui-screenshots.md` | Screenshots and videos as test evidence |
-| `topics/pr-reviewers.md` | Reviewers for a new PR in a `WordPress` or `Automattic` repo |
+| `topics/pr-reviewers.md` | A pointer to the `pr-reviewers` skill of the Big River repo: reviewers for a new PR, and the team request after a review |
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
 
