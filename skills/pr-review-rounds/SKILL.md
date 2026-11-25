@@ -293,8 +293,8 @@ are true:
 If the findings do not decrease after three rounds, stop and tell me why.
 
 When the loop stops, follow `references/approval.md`. It tells you when
-to approve the PR and when to post a comment that gives the reason for
-your decision.
+to approve the PR, and when to update the handoff comment that gives the
+reason for your decision.
 
 ## Evidence
 
