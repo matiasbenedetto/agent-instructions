@@ -25,6 +25,9 @@ To approve, post a review with the event `APPROVE`:
 gh pr review <number> --approve --body-file approval.md
 ```
 
+On a PR in the `Automattic` org, the approval can clear the team request.
+After the approval, obey `/home/matias/agent-instructions/topics/pr-reviewers.md`.
+
 Start the body with the model line, as `comment-style.md` tells. Then
 write these parts:
 
