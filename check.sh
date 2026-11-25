@@ -73,6 +73,28 @@ for skill in "$repo"/skills/*/; do
 	done
 done
 
+# Each skill from another repo must have its SKILL.md, a row in AGENTS.md,
+# and a link in each skill folder of an agent. See "Skills from other repos"
+# in README.md.
+external_skills=(
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff"
+)
+for skill in "${external_skills[@]}"; do
+	if [ -f "$skill/SKILL.md" ]; then
+		echo "ok       $skill/SKILL.md"
+	else
+		echo "MISSING  $skill/SKILL.md (a skill from another repo)"
+		status=1
+	fi
+	if ! grep -qF "\`$skill/SKILL.md\`" "$repo/AGENTS.md"; then
+		echo "MISSING  $skill/SKILL.md is not in the AGENTS.md table"
+		status=1
+	fi
+	for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+		check_link "$dir/$(basename "$skill")" "$skill"
+	done
+done
+
 if ! git -C "$repo" diff --quiet; then
 	echo "CHANGED  the repo has uncommitted changes:"
 	git -C "$repo" diff --stat

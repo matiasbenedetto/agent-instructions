@@ -2,9 +2,10 @@
 
 A person reads each comment. Write only what the reader needs to act on.
 
-Use the first rule below for every PR comment. Use the other rules for
-round comments and replies. Use `approval.md` for the approval body and
-the comment that tells why you did not approve.
+Use the first rule below for every PR comment, except the handoff
+comment. Use the other rules for round comments and replies. Use
+`approval.md` for the approval body. The `pr-review-handoff` skill sets
+the format of the handoff comment, which starts with its hidden marker.
 
 - Start each comment with the line `🤖 <model name> review:`, then an
   empty line. Use the name of your model, for example
