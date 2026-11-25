@@ -80,6 +80,11 @@ git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
 each skill in its `external_skills` list. When you add a skill from another
 repo, add its folder to that list.
 
+`topics/pr-reviewers.md` also uses this checkout. It runs the `pr-reviewers`
+and `restore-team` scripts of the `pr-reviewers` skill, with no links.
+`./check.sh` checks each file in its `external_files` list. When a topic
+starts to use another file from this checkout, add the file to that list.
+
 ## Scheduled tasks
 
 The prompts of the T3 Code scheduled tasks are in `scheduled-tasks/`. The
