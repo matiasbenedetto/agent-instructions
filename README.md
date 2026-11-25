@@ -67,7 +67,8 @@ clone does not change the skill:
 ~/.agents/skills/pr-review-handoff ─┘
 ```
 
-The `AGENTS.md` table also names its `SKILL.md`, for Gemini and other agents.
+Claude Code, Codex and Gemini CLI load the skill through these links. The
+`AGENTS.md` table also names its `SKILL.md`, for agents with no skill support.
 To get the latest version, run:
 
 ```bash
@@ -75,7 +76,9 @@ git -C ~/dev/a8c/team-skills-big-river-trunk fetch origin
 git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
 ```
 
-`./check.sh` does not check these links.
+`./check.sh` checks the `SKILL.md`, its row in `AGENTS.md`, and both links of
+each skill in its `external_skills` list. When you add a skill from another
+repo, add its folder to that list.
 
 ## Scheduled tasks
 
