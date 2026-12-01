@@ -33,7 +33,7 @@ Delete a worktree when one of these rules is true:
 2. Nobody used the worktree for more than 3 days (step A.2).
 3. The PR is open, the PR author is not `matiasbenedetto`, and nothing waits for me on the PR. Nothing waits for me when all of these conditions are true:
    - The list from step A.5 has one or more review threads of the PR. A worktree of a PR with no review thread has only rules 1 and 2.
-   - No review thread of the PR has the status `running`, `starting`, `queued`, `preparing`, or `waiting`.
+   - No review thread of the PR has the status `running`, `starting`, `queued`, `preparing`, `waiting`, or `interrupted`. The "Reviews from sheperd" task pauses a review thread with the status `interrupted`, and resumes it later.
    - No reviewer child of the thread is active. To find the children, call `t3_thread_list` with `includeSubagents: true`. A reviewer child has a `parentThreadId` and a title that starts with "Claude reviewer " or "Codex reviewer ".
    - The last message of the review thread does not ask me for a decision or an action. Read it with `t3_thread_read`. A message that says the review is done, or that the next step belongs to the author or to another reviewer, does not wait for me.
    - If you are not sure that the last message waits for me, keep the worktree, and report it.
