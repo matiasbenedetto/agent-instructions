@@ -5,7 +5,7 @@ Make sure that the shepherd MCP runs. It uses http://127.0.0.1:5050/mcp.
 3. Check the port again, up to 30 seconds.
 4. If the shepherd tools are not available in this session, report the problem and end the run. Start no thread and send no message.
 
-Check the pending reviews I have, and the PRs that request the review of a team member individually (section A). Start a new T3 thread for each of these PRs, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'.
+Check the pending reviews I have, and the PRs that request the review of a team member individually (section A). Start a new T3 thread for each of these PRs, and start new review rounds in the threads that exist. Try to start each review in the right T3 project if I have a project set up for it, otherwise run it as 'No Project'. Also send a message to the open threads that stopped while their PR still needs an action (section S).
 
 This task runs every 10 minutes, so most runs must start nothing and send nothing.
 
@@ -18,17 +18,17 @@ This task runs every 10 minutes, so most runs must start nothing and send nothin
 
 ## L. Limit: max 5 active reviews at the same time
 
-The limit applies to the whole run. Obey it in sections C, D, and R.
+The limit applies to the whole run. Obey it in sections C, D, R, and S.
 
 1. At the start of the run, call t3_thread_list with allProjects: true, includeSubagents: false, and statuses ["preparing", "queued", "starting", "running", "waiting"]. Read all pages (nextCursor).
 2. Count the review threads in that list. A review thread has a title that starts with "Review " or a first message with the marker "shepherd-review:".
    - Do not count this thread ("Reviews from sheperd").
-   - Do not count a thread when its only pending background task is a pull-request watch monitor ("Watching pull request ...").
+   - Do not count a thread when its only pending background task is a pull-request watch monitor ("Watching pull request ..."). If that thread gets a section S message, it uses a free slot (L.4).
    - Also count a review thread with a different status when it has an active reviewer child. To find these children, call t3_thread_list with allProjects: true, includeSubagents: true, and the same statuses. A reviewer child has a parentThreadId and a title that starts with "Claude reviewer " or "Codex reviewer ". Count each parent thread one time only.
    - Never count a reviewer child as a review thread.
 3. Free slots = 5 minus that count. If the free slots are 0 or less, start no thread, resume no thread, and send no message in this run. Go to section E.
-4. Each thread that you start (C), resume (R), or send a new round to (D) uses one free slot. Stop when no free slot is left.
-5. Use the free slots in this order: first section R, then section D, then section C.
+4. Each thread that you start (C), resume (R), send a new round to (D), or send a message to (S) uses one free slot. This is also true for a thread that is not a review thread. Stop when no free slot is left.
+5. Use the free slots in this order: first section R, then section S, then section D, then section C.
 6. Never stop or interrupt a running thread to make a free slot.
 
 ## R. Resume paused review threads
@@ -44,6 +44,67 @@ In each review round, use two independent reviewers (Claude and Codex), and reco
 ```
 
 4. A thread that you resume in this run gets no section D message in the same run.
+
+## S. Help stalled threads
+
+A thread is stalled when it stopped work, but its PR still needs an action from it. Do this section after section R, and before section D.
+
+1. Find the candidates. Call t3_thread_list with allProjects: true, includeSubagents: false, settled: false, snoozed: false, and statuses ["waiting", "idle", "completed", "failed"]. Read all pages (nextCursor). Keep a thread only if one of these is true:
+   - It has a PR in `pullRequests`.
+   - It is a review thread (see L.2). Get its PR from the ref in the title (for example "Review engine#193:"), or from the "shepherd-review:" marker.
+   Do not keep this thread ("Reviews from sheperd"), and do not keep a thread that you resumed in section R in this run.
+2. Get the state of each PR of the thread. Call the shepherd `get_pr` tool with `url` (or with `repo` and `number`). Use its `state` and its `checks` field. `checks` is the rollup state of all the checks: SUCCESS, FAILURE, ERROR, PENDING, EXPECTED, or null. Count ERROR as FAILURE.
+   - Keep only the PRs whose `state` is OPEN.
+   - If shepherd does not know the PR, run `gh pr view <PR URL> --json state,statusCheckRollup` instead. Obey github-enterprise.md for github.a8c.com.
+3. Shepherd does not give the names of the checks, their end times, or the head commit. For a PR that can be in case S1 or S2 (step 4), get them with gh:
+   - `gh pr checks <PR URL> --json name,bucket,completedAt`. The check that ended last gives the end time.
+   - `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
+4. The thread is stalled when one of these cases is true. If more than one case is true, use the first one in this list:
+   - S1, lost watch result: the status is "waiting", all `pendingBackgroundTasks` are "Watching pull request ..." monitors, `checks` is SUCCESS or FAILURE, and the end time of the checks and `updatedAt` are both more than 30 minutes ago.
+   - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago.
+   - S3, long wait: the status is "waiting", the thread has a pending "command" or "monitor" task that is not a "Watching pull request ..." monitor, and `updatedAt` is more than 2 hours ago.
+   - S4, failed run: the status is "failed".
+   A thread that is "waiting" only on a PR watch while `checks` is PENDING or EXPECTED is not stalled.
+5. Read the last 5 messages of each stalled thread with t3_thread_read. Do not send a message if one of these is true:
+   - The last assistant message asks me a question or waits for my decision.
+   - The thread got a "shepherd-nudge:" message less than 2 hours ago.
+   - The thread got 3 "shepherd-nudge:" messages for the same head commit. Send no message, and report the thread as "needs you".
+6. Each message uses one free slot (section L). Give the slots first to S2, then S1, then S4, then S3. List the other stalled threads in the report as "waits for a free slot".
+7. Send the message for the case with t3_thread_send. Never stop or interrupt the thread.
+8. A thread that gets a section S message in this run gets no section D message in the same run.
+
+In the messages, <head> is the head commit from step 3, or "-" when you did not get it. Put the first line exactly as shown, because step 5 counts these lines.
+
+S1 message:
+
+```
+shepherd-nudge: S1 <PR ref> <head>
+The CI checks of <PR URL> finished at <end time> with the result <SUCCESS | FAILURE>, but the thread did not get the result. Stop the wait. Read the checks again with `gh pr checks`, and continue the task from that point.
+```
+
+S2 message:
+
+```
+shepherd-nudge: S2 <PR ref> <head>
+The CI checks of <PR URL> failed: <names of the failed checks>. Read the logs of the failed checks.
+- If the failure comes from the change, fix it. Before you push, obey the "Push permission" line of your first message. If your first message has no such line, obey the `pushPolicy` of the PR from the shepherd `get_pr` tool. If you must not push, post the cause and the fix in a PR comment, one time for each head commit.
+- If the failure is flaky or not related to the change, rerun the check one time and tell me why.
+- If the fix needs a product decision, ask me.
+```
+
+S3 message:
+
+```
+shepherd-nudge: S3 <PR ref> <head>
+The thread waits on "<description of the pending task>" since <updatedAt>. Check if that task still makes progress. If it stopped or it cannot finish, stop the wait, and continue the task from the point where it stopped.
+```
+
+S4 message:
+
+```
+shepherd-nudge: S4 <PR ref> <head>
+The last run failed. Read the last error, fetch the PR branch again, and continue the task from the point where it stopped.
+```
 
 ## B. Rules to avoid duplicate threads
 
@@ -100,7 +161,7 @@ Rules for this PR:
 
 Do this only for a PR that already has a thread from section B, and only while a free slot is left (section L).
 
-1. Read the thread status with t3_thread_list (already done in B.2). Do nothing if the status is running, starting, queued, preparing, waiting, or interrupted. Section R handles interrupted threads. Also do nothing if the thread has an active reviewer child (see L.2).
+1. Read the thread status with t3_thread_list (already done in B.2). Do nothing if the status is running, starting, queued, preparing, waiting, or interrupted. Section R handles interrupted threads. Also do nothing if the thread has an active reviewer child (see L.2), or if it got a section S message in this run.
 2. Do nothing if the thread is snoozed. A settled thread is not a reason to skip: if the PR changed after our last review (D.3), start a new round in the settled thread.
 3. Send a message only if the PR has new activity after the `updatedAt` time of the thread. New activity is one of these:
    - `aiReview.headCommitAt` is later than the thread's `updatedAt` (a new commit).
@@ -125,6 +186,8 @@ Send at most one message to a thread in one run.
 End the run with a short list:
 - The number of active review threads at the start, and the free slots.
 - The paused threads that you resumed.
+- The stalled threads that got a message, with the case (S1–S4).
+- The stalled threads that need you, with the reason.
 - The threads you started, with the push permission of each.
 - The threads where you started a new review round, with the reason.
 - The PRs and threads that wait for a free slot.
