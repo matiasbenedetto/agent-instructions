@@ -36,6 +36,7 @@ not load it.
 | `topics/pr-reviewers.md` | A pointer to the `pr-reviewers` skill of the Big River repo: reviewers for a new PR, and the team request after a review |
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
+| `topics/agent-instructions-changes.md` | Changes to this repo: a PR, review rounds, the merge, and a check of `main` |
 
 ## Skills
 
@@ -149,7 +150,9 @@ folders, they load it one time.
 2. To add a topic, add the file and a row in the table in `AGENTS.md`. Use the
    absolute path.
 3. Run `./check.sh`. It finds broken links and topic files that do not exist.
-4. Commit. Every agent sees the change.
+4. Open a PR, review it, and merge it, as
+   `topics/agent-instructions-changes.md` tells. Every agent sees the change
+   after the merge and a `git pull` in `~/agent-instructions`.
 
 ## Recover
 
