@@ -59,12 +59,13 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
 3. Shepherd does not give the names of the checks, their end times, or the head commit. Get them with gh:
    - For a PR whose `checks` is SUCCESS or FAILURE, run `gh pr checks <PR URL> --json name,bucket,completedAt`. The check that ended last gives the end time.
    - For each thread that is stalled (step 4), run `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
-4. The thread is stalled when one of these cases is true. If more than one case is true, use the first one in this list:
+4. The thread is stalled when one of these cases is true:
    - S1, lost watch result: the status is "waiting", all `pendingBackgroundTasks` are "Watching pull request ..." monitors, `checks` is SUCCESS or FAILURE, and the end time of the checks and `updatedAt` are both more than 30 minutes ago.
    - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago. For a review thread, S2 applies only when D.3 finds no new activity for its PR. Use the `get_pr` result from step 2. If D.3 finds new activity, section D sends a new round, and that round reads the failed checks as findings.
    - S3, long wait: the status is "waiting", the thread has a pending "command" or "monitor" task that is not a "Watching pull request ..." monitor, and `updatedAt` is more than 2 hours ago.
    - S4, failed run: the status is "failed".
    A thread that is "waiting" only on a PR watch while `checks` is PENDING or EXPECTED is not stalled.
+   If more than one case is true, use the first one in this list. If the thread has more than one PR, use the PR that gives the case. Send at most one message to a thread in one run.
 5. Read the last 5 messages of each stalled thread with t3_thread_read. Do not send a message if one of these is true:
    - The last assistant message asks me a question or waits for my decision.
    - The thread got a "shepherd-nudge:" message less than 2 hours ago.
