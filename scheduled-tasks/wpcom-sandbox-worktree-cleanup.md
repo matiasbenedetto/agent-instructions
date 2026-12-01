@@ -47,6 +47,7 @@ Do not delete a worktree in these conditions, and report each one:
   3. Run `git -C <path> log --oneline --no-merges HEAD --not <headRefOid> --remotes`. A local merge of `trunk` into the PR branch gives no commits here.
   4. For a branch with no PR, and for a detached worktree, run `git -C <path> log --oneline --no-merges HEAD --not --remotes`.
 - A thread with the status `running`, `starting`, `queued` or `preparing` uses the worktree. This applies to all rules.
+  - A thread uses the worktree when it is a review thread of the PR of the worktree, or when the thread links to that PR.
 
 To delete a worktree:
 1. Before you delete it, write down its uncommitted changes count for the report. The deletion removes these changes.
