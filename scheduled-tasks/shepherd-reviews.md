@@ -70,7 +70,7 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
    - The thread got a "shepherd-nudge:" message less than 2 hours ago.
    - The thread got 3 "shepherd-nudge:" messages for the same head commit. Send no message, and report the thread as "needs you".
 6. Each message uses one free slot (section L). Give the slots first to S2, then S1, then S4, then S3. List the other stalled threads in the report as "waits for a free slot".
-7. Send the message for the case with t3_thread_send. Never stop or interrupt the thread.
+7. Send the message for the case with t3_thread_send. For a thread in the status "waiting", use mode "steer", because mode "auto" can queue the message until the wait ends. If "steer" fails, send again with mode "auto". For the other statuses, use mode "auto". Never use mode "restart", and never stop or interrupt the thread.
 8. A thread that gets a section S message in this run gets no section D message in the same run.
 
 In the messages, <head> is the head commit from step 3, or "-" when you did not get it. Put the first line exactly as shown, because step 5 counts these lines.
