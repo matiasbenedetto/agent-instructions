@@ -68,6 +68,7 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
 5. Read the last 5 messages of each stalled thread with t3_thread_read. Do not send a message if one of these is true:
    - The last assistant message asks me a question or waits for my decision.
    - The thread got a "shepherd-nudge:" message less than 2 hours ago.
+   - The case is S2, and the last assistant message already gives the cause of the current failure for the same head commit.
    - The thread got 3 "shepherd-nudge:" messages for the same head commit. Send no message, and report the thread as "needs you".
 6. Each message uses one free slot (section L). Give the slots first to S2, then S1, then S4, then S3. List the other stalled threads in the report as "waits for a free slot".
 7. Send the message for the case with t3_thread_send. For a thread in the status "waiting", use mode "steer", because mode "auto" can queue the message until the wait ends. If "steer" fails, send again with mode "auto". For the other statuses, use mode "auto". Never use mode "restart", and never stop or interrupt the thread.
