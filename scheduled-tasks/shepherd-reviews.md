@@ -56,9 +56,9 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
 2. Get the state of each PR of the thread. Call the shepherd `get_pr` tool with `url` (or with `repo` and `number`). Use its `state` and its `checks` field. `checks` is the rollup state of all the checks: SUCCESS, FAILURE, ERROR, PENDING, EXPECTED, or null. Count ERROR as FAILURE.
    - Keep only the PRs whose `state` is OPEN.
    - If shepherd does not know the PR, run `gh pr view <PR URL> --json state,statusCheckRollup` instead. Obey github-enterprise.md for github.a8c.com.
-3. Shepherd does not give the names of the checks, their end times, or the head commit. For a PR that can be in case S1 or S2 (step 4), get them with gh:
-   - `gh pr checks <PR URL> --json name,bucket,completedAt`. The check that ended last gives the end time.
-   - `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
+3. Shepherd does not give the names of the checks, their end times, or the head commit. Get them with gh:
+   - For a PR whose `checks` is SUCCESS or FAILURE, run `gh pr checks <PR URL> --json name,bucket,completedAt`. The check that ended last gives the end time.
+   - For each thread that is stalled (step 4), run `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
 4. The thread is stalled when one of these cases is true. If more than one case is true, use the first one in this list:
    - S1, lost watch result: the status is "waiting", all `pendingBackgroundTasks` are "Watching pull request ..." monitors, `checks` is SUCCESS or FAILURE, and the end time of the checks and `updatedAt` are both more than 30 minutes ago.
    - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago.
@@ -73,7 +73,7 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
 7. Send the message for the case with t3_thread_send. For a thread in the status "waiting", use mode "steer", because mode "auto" can queue the message until the wait ends. If "steer" fails, send again with mode "auto". For the other statuses, use mode "auto". Never use mode "restart", and never stop or interrupt the thread.
 8. A thread that gets a section S message in this run gets no section D message in the same run.
 
-In the messages, <head> is the head commit from step 3, or "-" when you did not get it. Put the first line exactly as shown, because step 5 counts these lines.
+In the messages, <head> is the head commit from step 3. Use "-" only when gh fails. Put the first line exactly as shown, because step 5 counts these lines.
 
 S1 message:
 
