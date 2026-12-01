@@ -20,7 +20,7 @@ My GitHub login on `github.a8c.com` is `matiasbenedetto`.
    - For other branches, use `gh pr list --head <branch> --state all --json number,state,author`.
    - A worktree with no PR has only the 3-day rule (section B, rule 2).
 4. Get the state and the author of each PR: `gh pr view <n> --json state,mergedAt,author,headRefOid`.
-   - If `gh` fails, stop. Delete no worktree. Report the cause, and do not guess a PR state.
+   - If `gh` fails, skip section B and delete no worktree. Report the cause, and do not guess a PR state. Then do section C.
 5. Call `t3_thread_list` with `allProjects: true`, `includeSubagents: false`, and `settled: false`. Read all pages (`nextCursor`). Use this list in sections B and C.
    - A review thread has a title that starts with "Review ".
    - Find the PR of each review thread. Use the linked PR of the thread. If the thread has no linked PR, use the ref in the title, for example `wpcom#265431` is `Automattic/wpcom#265431`.
