@@ -50,10 +50,17 @@ Do not delete a worktree in these conditions, and report each one:
 
 To delete a worktree:
 1. Before you delete it, write down its uncommitted changes count for the report. The deletion removes these changes.
-2. Run `ssh wpcom-sandbox 'cd /home/wpcom/public_html && git worktree remove --force <path>'`.
-3. Run `git worktree prune` after the last deletion.
-4. Do not delete the local branch. Do not delete or change a branch on GitHub.
-5. If a memory entry of the PR exists, write "worktree removed" and the date in it.
+2. If the count is more than 0, save the changes as a patch on the sandbox. Give the patch path in the report.
+
+   ```bash
+   ssh wpcom-sandbox 'mkdir -p ~/worktree-backups && git -C <path> add -A && git -C <path> diff --cached --binary HEAD > ~/worktree-backups/<folder name>-<YYYY-MM-DD>.patch'
+   ```
+
+   If the command fails, keep the worktree, and report it.
+3. Run `ssh wpcom-sandbox 'cd /home/wpcom/public_html && git worktree remove --force <path>'`.
+4. Run `git worktree prune` after the last deletion.
+5. Do not delete the local branch. Do not delete or change a branch on GitHub.
+6. If a memory entry of the PR exists, write "worktree removed" and the date in it.
 
 ## C. Settle the review threads of finished PRs
 
@@ -75,7 +82,7 @@ Do these steps after the worktree cleanup. They change only T3 threads and the m
 ## Report
 
 End the run with a short list:
-- The worktrees that you deleted, with the rule (1, 2 or 3) and the count of uncommitted changes that the deletion removed.
+- The worktrees that you deleted, with the rule (1, 2 or 3) the count of uncommitted changes that the deletion removed, and the patch path.
 - The worktrees that you kept because of local commits, a running thread, or a last message that you were not sure about.
 - The review threads that you settled, with the PR state of each.
 - The threads that you did not settle because they run.
