@@ -41,7 +41,11 @@ Delete a worktree when one of these rules is true:
 Rule 3 never applies to a PR that I wrote. For my own PRs, only rules 1 and 2 apply.
 
 Do not delete a worktree in these conditions, and report each one:
-- The worktree has local commits that are not on GitHub. Check with `git -C <path> log --oneline <headRefOid>..HEAD`. If `headRefOid` is not in the local repo, run `git -C <path> fetch origin <headRefOid>` first. For a branch with no PR, use `git -C <path> log --oneline @{upstream}..HEAD`, and keep the worktree if the branch has no upstream.
+- The worktree has local commits that are not on GitHub. Find them like this:
+  1. Run `git -C /home/wpcom/public_html fetch origin trunk` one time per run.
+  2. If `headRefOid` is not in the local repo, run `git -C <path> fetch origin <headRefOid>`.
+  3. Run `git -C <path> log --oneline --no-merges HEAD --not <headRefOid> --remotes`. A local merge of `trunk` into the PR branch gives no commits here.
+  4. For a branch with no PR, and for a detached worktree, run `git -C <path> log --oneline --no-merges HEAD --not --remotes`.
 - A thread with the status `running`, `starting`, `queued` or `preparing` uses the worktree. This applies to all rules.
 
 To delete a worktree:
