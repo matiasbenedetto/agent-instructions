@@ -61,7 +61,7 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
    - For each thread that is stalled (step 4), run `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
 4. The thread is stalled when one of these cases is true. If more than one case is true, use the first one in this list:
    - S1, lost watch result: the status is "waiting", all `pendingBackgroundTasks` are "Watching pull request ..." monitors, `checks` is SUCCESS or FAILURE, and the end time of the checks and `updatedAt` are both more than 30 minutes ago.
-   - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago.
+   - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago. For a review thread, S2 applies only when D.3 finds no new activity for its PR. Use the `get_pr` result from step 2. If D.3 finds new activity, section D sends a new round, and that round reads the failed checks as findings.
    - S3, long wait: the status is "waiting", the thread has a pending "command" or "monitor" task that is not a "Watching pull request ..." monitor, and `updatedAt` is more than 2 hours ago.
    - S4, failed run: the status is "failed".
    A thread that is "waiting" only on a PR watch while `checks` is PENDING or EXPECTED is not stalled.
