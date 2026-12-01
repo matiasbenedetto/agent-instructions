@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Check that each agent link points to ~/AGENTS.md, that ~/AGENTS.md points
-# to this repo, and that AGENTS.md has no uncommitted change.
+# to global/AGENTS.md in this repo, and that the repo has no uncommitted change.
 # Exit code 0 means that all checks pass.
 
 set -u
 repo="$(cd "$(dirname "$0")" && pwd)"
+# The links and the table of global/AGENTS.md use the path of the live
+# checkout. In a worktree, $repo is a different folder, so compare the links
+# with $live, and look for the files of the table in $repo.
+live="$HOME/agent-instructions"
 status=0
 
 links=(
@@ -37,20 +41,21 @@ check_link() {
 	fi
 }
 
-check_link "$HOME/AGENTS.md" "$repo/AGENTS.md"
+check_link "$HOME/AGENTS.md" "$live/global/AGENTS.md"
 for l in "${links[@]}"; do
 	check_link "$l" "$HOME/AGENTS.md"
 done
 
-# Each topic file named in AGENTS.md must exist.
+# Each file named in the table of global/AGENTS.md must exist.
 while IFS= read -r topic; do
+	topic="$repo/${topic#"$live"/}"
 	if [ -f "$topic" ]; then
 		echo "ok       $topic"
 	else
-		echo "MISSING  $topic (named in AGENTS.md)"
+		echo "MISSING  $topic (named in global/AGENTS.md)"
 		status=1
 	fi
-done < <(grep -oE "$repo/(topics/[A-Za-z0-9._-]+|skills/[A-Za-z0-9._-]+/SKILL)\.md" "$repo/AGENTS.md" | sort -u)
+done < <(grep -oE "$live/(topics/[A-Za-z0-9._-]+|skills/[A-Za-z0-9._-]+/SKILL|AGENTS)\.md" "$repo/global/AGENTS.md" | sort -u)
 
 # Each scheduled task prompt named in README.md must exist. The T3 Code
 # tasks read these files at each run.
@@ -69,11 +74,11 @@ for skill in "$repo"/skills/*/; do
 	[ -d "$skill" ] || continue
 	skill="${skill%/}"
 	for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-		check_link "$dir/$(basename "$skill")" "$skill"
+		check_link "$dir/$(basename "$skill")" "$live/skills/$(basename "$skill")"
 	done
 done
 
-# Each skill from another repo must have its SKILL.md, a row in AGENTS.md,
+# Each skill from another repo must have its SKILL.md, a row in global/AGENTS.md,
 # and a link in each skill folder of an agent. See "Skills from other repos"
 # in README.md.
 external_skills=(
@@ -86,8 +91,8 @@ for skill in "${external_skills[@]}"; do
 		echo "MISSING  $skill/SKILL.md (a skill from another repo)"
 		status=1
 	fi
-	if ! grep -qF "\`$skill/SKILL.md\`" "$repo/AGENTS.md"; then
-		echo "MISSING  $skill/SKILL.md is not in the AGENTS.md table"
+	if ! grep -qF "\`$skill/SKILL.md\`" "$repo/global/AGENTS.md"; then
+		echo "MISSING  $skill/SKILL.md is not in the global/AGENTS.md table"
 		status=1
 	fi
 	for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do

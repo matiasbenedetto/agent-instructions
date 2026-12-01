@@ -1,8 +1,12 @@
 # agent-instructions
 
-`AGENTS.md` is the global instruction file for all my code agents. It holds
-the rules that apply to all tasks. The rules that apply only to some tasks are
-in `topics/`.
+`global/AGENTS.md` is the global instruction file for all my code agents. It
+holds the rules that apply to all tasks. The rules that apply only to some
+tasks are in `topics/`.
+
+The root `AGENTS.md` has the rules for work in this repo only: each change
+goes through a PR, review rounds, a merge, and a check of `main`. Agents load
+it as the project file when they work in this repo.
 
 ## Layout
 
@@ -12,18 +16,24 @@ Each agent reads the file through a symlink chain:
 ~/.claude/CLAUDE.md            ─┐
 ~/.codex/AGENTS.md             ─┤
 ~/.gemini/GEMINI.md            ─┤
-~/.qwen/QWEN.md                ─┼─> ~/AGENTS.md ─> ~/agent-instructions/AGENTS.md
+~/.qwen/QWEN.md                ─┼─> ~/AGENTS.md ─> ~/agent-instructions/global/AGENTS.md
 ~/.config/opencode/AGENTS.md   ─┤
 ~/.config/goose/.goosehints    ─┤
 ~/.kilocode/rules/claude-global.md ─┘
+```
+
+To make the `~/AGENTS.md` link again, run:
+
+```bash
+ln -sfn ~/agent-instructions/global/AGENTS.md ~/AGENTS.md
 ```
 
 Cursor has no global instruction file. Paste the rules in Cursor Settings > Rules.
 
 ## Topic files
 
-`AGENTS.md` has a table. Each row gives a condition and the absolute path of a
-topic file. The agent reads the file with its file tool before the action.
+`global/AGENTS.md` has a table. Each row gives a condition and the absolute
+path of a topic file. The agent reads the file with its file tool before the action.
 Agents load a topic file only when its condition is true, so most sessions do
 not load it.
 
@@ -36,12 +46,11 @@ not load it.
 | `topics/pr-reviewers.md` | A pointer to the `pr-reviewers` skill of the Big River repo: reviewers for a new PR, and the team request after a review |
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
-| `topics/agent-instructions-changes.md` | Changes to this repo: a PR, review rounds, the merge, and a check of `main` |
 
 ## Skills
 
-A task that needs scripts is a skill in `skills/`. The table in `AGENTS.md`
-names its `SKILL.md`, so an agent with no skill support can still read it.
+A task that needs scripts is a skill in `skills/`. The table in
+`global/AGENTS.md` names its `SKILL.md`, so an agent with no skill support can still read it.
 
 | Skill | Rules for |
 |---|---|
@@ -54,7 +63,7 @@ Claude Code and Codex find the skill through these links:
 ~/.agents/skills/pr-review-rounds ─┘
 ```
 
-`./check.sh` also checks that each `SKILL.md` named in `AGENTS.md` exists, and
+`./check.sh` also checks that each `SKILL.md` named in `global/AGENTS.md` exists, and
 that each skill has both links.
 
 ### Skills from other repos
@@ -69,7 +78,7 @@ clone does not change the skill:
 ```
 
 Claude Code, Codex and Gemini CLI load the skill through these links. The
-`AGENTS.md` table also names its `SKILL.md`, for agents with no skill support.
+`global/AGENTS.md` table also names its `SKILL.md`, for agents with no skill support.
 To get the latest version, run:
 
 ```bash
@@ -77,7 +86,7 @@ git -C ~/dev/a8c/team-skills-big-river-trunk fetch origin
 git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
 ```
 
-`./check.sh` checks the `SKILL.md`, its row in `AGENTS.md`, and both links of
+`./check.sh` checks the `SKILL.md`, its row in `global/AGENTS.md`, and both links of
 each skill in its `external_skills` list. When you add a skill from another
 repo, add its folder to that list.
 
@@ -123,7 +132,7 @@ go on the server and how to copy them.
 
 ## RTK import
 
-The last line of `AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
+The last line of `global/AGENTS.md` imports `~/.claude/RTK.md`. Only Claude Code reads
 `@` imports. This is correct, because only Claude Code has the RTK hook. Other
 agents see the line as text.
 
@@ -140,19 +149,18 @@ These results are from 2026-11-13. Each test ran in headless mode from
 | opencode | Not verified: no API key | Not verified |
 | Qwen, Goose, Kilo Code | Not verified | Not verified |
 
-When the work folder is this repo, Claude Code and Codex load `AGENTS.md` two
-times: one time as the global file and one time as the project file. In other
-folders, they load it one time.
+When the work folder is this repo, Claude Code and Codex load the global file
+and the root `AGENTS.md` of this repo as the project file.
 
 ## Edit
 
-1. Edit `AGENTS.md` or a file in `topics/`.
-2. To add a topic, add the file and a row in the table in `AGENTS.md`. Use the
-   absolute path.
+1. Edit `global/AGENTS.md` or a file in `topics/`.
+2. To add a topic, add the file and a row in the table in `global/AGENTS.md`.
+   Use the absolute path.
 3. Run `./check.sh`. It finds broken links and topic files that do not exist.
-4. Open a PR, review it, and merge it, as
-   `topics/agent-instructions-changes.md` tells. Every agent sees the change
-   after the merge and a `git pull` in `~/agent-instructions`.
+4. Open a PR, review it, and merge it, as the root `AGENTS.md` tells. Every
+   agent sees the change after the merge and a `git pull` in
+   `~/agent-instructions`.
 
 ## Recover
 
