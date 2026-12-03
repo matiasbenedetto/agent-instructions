@@ -4,7 +4,7 @@
 Usage: post-review.py <PR URL> <findings.json> [--head <sha>] [--dry-run]
 
 findings.json:
-  {"round": 2, "model": "Opus 5.5",
+  {"round": 2,
    "note": "optional, only for a round with no findings",
    "findings": [
      {"n": 1, "severity": "High", "path": "a.php", "line": 48, "body": "..."},
@@ -24,8 +24,8 @@ right before the post. With no findings, the comment has no commit SHA, so the
 script checks the head before and after the post. If the head changed after
 the post, the script exits with an error.
 
-Each comment that the script posts starts with the line
-"🤖 <model> review:", where <model> is the "model" key.
+Each comment that the script posts starts with "🤖 ". The script ignores a
+"model" key.
 """
 import json
 import os
@@ -103,9 +103,9 @@ def text(f, indent=False):
     return "\n".join([f"{lead}**{f['severity']}**: {first}", *rest])
 
 
-def signed(prefix, body):
-    """Start a comment with the model line. See comment-style.md."""
-    return f"{prefix}\n\n{body}"
+def signed(body):
+    """Start a comment with the robot emoji. See comment-style.md."""
+    return f"🤖 {body}"
 
 
 def main():
@@ -128,13 +128,6 @@ def main():
     rnd = data.get("round")
     if type(rnd) is not int or rnd < 1:
         sys.exit("The findings file needs \"round\": a positive integer.")
-    model = data.get("model")
-    if not isinstance(model, str) or not model.strip():
-        sys.exit("The findings file needs \"model\": the name of your model, for example \"Opus 5.5\".")
-    model = model.strip()
-    if len(model.splitlines()) != 1:
-        sys.exit("The model name must fit on one line.")
-    prefix = f"🤖 {model} review:"
     findings = data.get("findings", [])
     check(findings)
     findings.sort(key=lambda f: f["n"])
@@ -156,7 +149,7 @@ def main():
         if data.get("note"):
             # Only when a person waits for an answer. See comment-style.md.
             body += f"\n\n{data['note'].strip()}"
-        body = signed(prefix, body)
+        body = signed(body)
         guard()
         if dry:
             print(f"PR comment:\n{body}")
@@ -182,7 +175,7 @@ def main():
             n in valid.get(path, set()) for n in range(start, line + 1))
         if ok:
             c = {"path": path, "line": line, "side": "RIGHT",
-                 "body": signed(prefix, text(f))}
+                 "body": signed(text(f))}
             if start != line:
                 c.update(start_line=start, start_side="RIGHT")
             inline.append(c)
@@ -198,7 +191,7 @@ def main():
     review = {
         "commit_id": head,
         "event": "COMMENT",
-        "body": signed(prefix, "\n\n".join([head_line, *in_body])),
+        "body": signed("\n\n".join([head_line, *in_body])),
         "comments": inline,
     }
     guard()

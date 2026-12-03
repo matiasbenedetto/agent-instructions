@@ -9,15 +9,13 @@ comment. Use the other rules for round comments and replies. Use
 `approval.md` for the approval body. The `pr-review-handoff` skill sets
 the format of the handoff comment, which starts with its hidden marker.
 
-- Start each comment with the line `🤖 <model name> review:`, then an
-  empty line. Use the name of your model, for example
-  `🤖 Opus 5.5 review:`. `post-review.py` writes this line from the
-  `model` key of the findings file. Write it yourself in the other
-  comments.
+- Start the first line of each comment with `🤖 `. Do not add the name
+  of a model, or a word such as "review:". `post-review.py` adds the
+  emoji. Write it yourself in the other comments.
 - Keep the comment short. Use a list, not a report with sections.
 - Do not use headings in a comment.
-- After the model line, start the review body of a round with the round
-  number in plain text, for example "Round 2: 3 findings, 2 inline."
+- Start the review body of a round with the round number in plain
+  text, for example "Round 2: 3 findings, 2 inline."
   `post-review.py` writes this line.
 - Do not state what is always true. Each push passes the tests, so do not
   write "All tests pass" or "CI is green".
@@ -46,7 +44,7 @@ the format of the handoff comment, which starts with its hidden marker.
 - Put long output, such as a log or a stack trace, in a `<details>` block.
 - Write about the code and the change only. Do not name me, a skill, or
   the agent, model, or tool that found a finding. Do not write "both
-  reviewers" or "Codex found". The model line is the one permitted sign
+  reviewers" or "Codex found". The `🤖` emoji is the one permitted sign
   of automation. You can name a person whose item you answer.
 
 ## Write each finding for two readers
@@ -117,9 +115,7 @@ The same finding, after:
 Example of a review body. Findings 1 and 2 are inline comments:
 
 ```markdown
-🤖 Opus 5.5 review:
-
-Round 2: 3 findings, 2 inline.
+🤖 Round 2: 3 findings, 2 inline.
 
 3. **Medium**: the README still tells readers that each call reads the
    file, but the PR adds a cache. Update the README.
@@ -128,9 +124,7 @@ Round 2: 3 findings, 2 inline.
 Example of a full comment for a round with no findings:
 
 ```markdown
-🤖 Opus 5.5 review:
-
-Round 5: no new findings.
+🤖 Round 5: no new findings.
 ```
 
 Add one more line only if a person waits for an answer, for example
@@ -140,18 +134,14 @@ in the `note` key of the findings file.
 Example of a reply in the thread of finding 1:
 
 ```markdown
-🤖 Opus 5.5 review:
-
-Fixed in abc1234. A new test covers two locales.
+🤖 Fixed in abc1234. A new test covers two locales.
 ```
 
 Example of the results comment of a round. Items from a review body have
 the name of the reviewer:
 
 ```markdown
-🤖 Opus 5.5 review:
-
-Round 2 results:
+🤖 Round 2 results:
 
 1. Fixed in abc1234.
 3. Not valid: the loader runs only after the deploy of #123.
