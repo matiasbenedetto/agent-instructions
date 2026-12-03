@@ -74,7 +74,8 @@ gets its review in its own repo, before the release.
   "upstream" finding for the other repo.
 - Review only the re-vendor:
   - The vendored files are the same as the upstream tag. Look for hand
-    edits.
+    edits. Compare the folder with the upstream source at the tag, or run
+    the vendor script of the repo again. Read only the differences.
   - The PR obeys the re-vendor steps of the repo. Look for them in the
     instruction files of the vendored folder. For the wpcom Site Builder,
     see "Updating to a new release" in
