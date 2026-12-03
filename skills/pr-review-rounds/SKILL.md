@@ -88,9 +88,10 @@ gets its review in its own repo, before the release.
     the adapters, the tests, the manifest, the markers, and the tooling.
 - If you see a bug in the vendored code, tell me in the chat. Do not post
   it on the PR.
-- Exception: a security, data-loss, fatal, or deploy-safety bug in the
-  release. A re-vendor can be live in production when it lands. Post one
-  finding on the PR that holds it until a fixed release, and tell me.
+- Exception: if you see or know of a security, data-loss, fatal, or
+  deploy-safety bug in the release, post one finding on the PR. The
+  finding holds the PR until a fixed release. Tell me too. A re-vendor
+  can be live in production when it lands.
 - A PR that changes the vendored files by hand is not a re-vendor PR for
   those files. Review the hand edits.
 - A PR that deletes an old vendored release gets the same limit. Review
