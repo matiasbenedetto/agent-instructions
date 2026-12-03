@@ -44,10 +44,10 @@ the format of the handoff comment, which starts with its hidden marker.
   fix, or a question.
 - Do not repeat the PR description or the diff.
 - Put long output, such as a log or a stack trace, in a `<details>` block.
-- Write about the code and the change only. Do not name me, a skill, an
-  agent, a model, a tool, or a reviewer that found a finding. Do not
-  write "both reviewers" or "Codex found". The model line is the one
-  permitted sign of automation.
+- Write about the code and the change only. Do not name me, a skill, or
+  the agent, model, or tool that found a finding. Do not write "both
+  reviewers" or "Codex found". The model line is the one permitted sign
+  of automation. You can name a person whose item you answer.
 
 ## Write each finding for two readers
 
