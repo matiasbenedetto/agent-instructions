@@ -91,13 +91,15 @@ def check(findings):
             sys.exit(f"Finding {n}: line needs a path.")
 
 
-def text(f):
-    # Indent the lines after the first, so that a <details> block or a
-    # second paragraph stays in the list item of the finding.
+def text(f, indent=False):
+    # In the review body, indent the lines after the first, so that a
+    # <details> block stays in the list item of the finding. Do not indent
+    # an inline comment, because its suggestion block must stay at the top.
     lead = f"{f['n']}. "
     first, *rest = f['body'].strip().split("\n")
-    pad = " " * len(lead)
-    rest = [pad + r if r.strip() else r for r in rest]
+    if indent:
+        pad = " " * len(lead)
+        rest = [pad + r if r.strip() else r for r in rest]
     return "\n".join([f"{lead}**{f['severity']}**: {first}", *rest])
 
 
@@ -188,7 +190,7 @@ def main():
             if path:
                 where = f"`{path}:{line}`" if line else f"`{path}`"
                 f = dict(f, body=f"{where}: {f['body'].strip()}")
-            in_body.append(text(f))
+            in_body.append(text(f, indent=True))
 
     count = len(findings)
     head_line = (f"Round {rnd}: {count} finding{'s' if count != 1 else ''}"
