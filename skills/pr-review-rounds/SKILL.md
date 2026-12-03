@@ -63,6 +63,30 @@ A PR is stacked when its base branch is the head branch of another open PR.
     still names the branch of the merged base PR, ask me.
 - When the base PR closes with no merge, stop and ask me.
 
+## Vendored code
+
+A re-vendor PR copies a release of another repo into this repo. An example
+is a new `wp-content/lib/a8c/site-builder/releases/<tag>/` folder in
+wpcom, with code from `Automattic/site-builder-engine`. The vendored code
+gets its review in its own repo, before the release.
+
+- Do not review the vendored files. Post no finding on them, also not an
+  "upstream" finding for the other repo.
+- Review only the re-vendor:
+  - The vendored files are the same as the upstream tag. Look for hand
+    edits. Compare the folder with the upstream source at the tag, or run
+    the vendor script of the repo again. Read only the differences.
+  - The PR obeys the re-vendor steps of the repo. Look for them in the
+    instruction files of the vendored folder. For the wpcom Site Builder,
+    see "Updating to a new release" in
+    `wp-content/lib/a8c/site-builder/AGENTS.md`.
+  - The files that this repo owns are correct, for example the loader,
+    the adapters, the tests, the manifest, the markers, and the tooling.
+- If you see a bug in the vendored code, tell me in the chat. Do not post
+  it on the PR.
+- A PR that changes the vendored files by hand is not a re-vendor PR for
+  those files. Review the hand edits.
+
 ## Steps in one round
 
 1. Update the PR branch.
@@ -176,6 +200,7 @@ A PR is stacked when its base branch is the head branch of another open PR.
      on this computer. For wpcom, give `wpcom-sandbox` as the ssh host, and
      see `/home/matias/agent-instructions/topics/wpcom-sandbox.md`.
    - Read the changed code and the code that calls it, not only the diff lines.
+   - For vendored code, obey "Vendored code" above.
    - Look for bugs, edge cases, security problems, missing tests, and
      regressions. Then look at clarity and the conventions of the repo.
    - Give each finding a number, a severity, a `file:line`, the problem, and
