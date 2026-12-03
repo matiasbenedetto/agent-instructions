@@ -83,6 +83,7 @@ done
 # in README.md.
 external_skills=(
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier"
 )
 for skill in "${external_skills[@]}"; do
 	if [ -f "$skill/SKILL.md" ]; then

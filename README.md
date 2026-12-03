@@ -68,17 +68,20 @@ that each skill has both links.
 
 ### Skills from other repos
 
-The `pr-review-handoff` skill comes from the Big River repo, with no change.
-A separate worktree keeps it on `origin/trunk`, so a branch change in the main
-clone does not change the skill:
+The `pr-review-handoff` and `pr-risk-tier` skills come from the Big River
+repo, with no change. A separate worktree keeps them on `origin/trunk`, so a
+branch change in the main clone does not change the skills:
 
 ```
 ~/.claude/skills/pr-review-handoff ─┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff
 ~/.agents/skills/pr-review-handoff ─┘
+~/.claude/skills/pr-risk-tier ──────┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier
+~/.agents/skills/pr-risk-tier ──────┘
 ```
 
-Claude Code, Codex and Gemini CLI load the skill through these links. The
-`global/AGENTS.md` table also names its `SKILL.md`, for agents with no skill support.
+Claude Code, Codex and Gemini CLI load the skills through these links. The
+`global/AGENTS.md` table also names each `SKILL.md`, for agents with no skill
+support. `pr-review-handoff` uses `pr-risk-tier` to set the risk tier of a PR.
 To get the latest version, run:
 
 ```bash
