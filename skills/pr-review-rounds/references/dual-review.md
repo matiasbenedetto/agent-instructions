@@ -214,17 +214,12 @@ step 7 of the skill. A result can be "not valid" with the reason.
 1. Post the reconciled findings as one review with `scripts/post-review.py`
    (step 4 of the skill). Give `--head <head SHA>` with the full head SHA
    from item 1.2.
-2. Set `model` to the names of the models that returned a review in
-   this round, for example "Opus 5.5 + Codex". This also applies to a
-   round with no findings. If you reviewed alone, give only your model.
-   Use the same name in the replies and the results comment of the
-   round. Use your own model in the approval body.
-3. If the script stops because the head SHA changed, start the round
+2. If the script stops because the head SHA changed, start the round
    again at step 1 of the skill. After three restarts in one round, stop
    and tell me.
    - If the script posted nothing, use the same round number.
    - If the script posted before it stopped, use the next round number.
-4. Continue with step 5 to step 8 of the skill.
+3. Continue with step 5 to step 8 of the skill.
 
 ## 7. Round summary and stop conditions
 

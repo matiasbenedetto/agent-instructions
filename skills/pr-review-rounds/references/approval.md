@@ -25,8 +25,8 @@ To approve, post a review with the event `APPROVE`:
 gh pr review <number> --approve --body-file approval.md
 ```
 
-Start the body with the model line, as `comment-style.md` tells. Then
-write these parts:
+Start the body with `🤖 `, as `comment-style.md` tells. Then write these
+parts:
 
 1. One or two short sentences. Tell if the PR is safe to merge now, and
    the main reason, for example the risk is low, a test covers the change,
@@ -53,9 +53,7 @@ write these parts:
 Example of `approval.md`:
 
 ```markdown
-🤖 Opus 5.5 review:
-
-Safe to merge. The change only touches the admin view, and the new test
+🤖 Safe to merge. The change only touches the admin view, and the new test
 covers the empty list.
 
 What I checked on commit `abc1234`:
