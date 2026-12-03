@@ -73,9 +73,13 @@ gets its review in its own repo, before the release.
 - Do not review the vendored files. Post no finding on them, also not an
   "upstream" finding for the other repo.
 - Review only the re-vendor:
-  - The vendored files are the same as the upstream tag. Look for hand
-    edits. Compare the folder with the upstream source at the tag, or run
-    the vendor script of the repo again. Read only the differences.
+  - The tag is correct. Resolve the tag in the upstream repo, and check
+    that its commit is the commit that the PR records.
+  - The vendored files are the same as the upstream source at that
+    commit: no hand edits, and no missing or extra files. Compare the two
+    folders, and read only the differences. A second run of the vendor
+    script is not a check: in wpcom, a second run of the same tag does
+    nothing.
   - The PR obeys the re-vendor steps of the repo. Look for them in the
     instruction files of the vendored folder. For the wpcom Site Builder,
     see "Updating to a new release" in
@@ -84,8 +88,15 @@ gets its review in its own repo, before the release.
     the adapters, the tests, the manifest, the markers, and the tooling.
 - If you see a bug in the vendored code, tell me in the chat. Do not post
   it on the PR.
+- Exception: if you see or know of a security, data-loss, fatal, or
+  deploy-safety bug in the release, post one finding on the PR. The
+  finding holds the PR until a fixed release. Tell me too. A re-vendor
+  can be live in production when it lands.
 - A PR that changes the vendored files by hand is not a re-vendor PR for
   those files. Review the hand edits.
+- A PR that deletes an old vendored release gets the same limit. Review
+  only the removal. Do not ask for changes in other code of the repo, and
+  do not post findings on what the vendored releases contain.
 
 ## Steps in one round
 
