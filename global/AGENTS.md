@@ -89,6 +89,7 @@ session. Do not work from memory of an earlier session.
 | Run `ssh wpcom-sandbox`, or work on wpcom code or "the wpcom checkout" | `/home/matias/agent-instructions/topics/wpcom-sandbox.md` |
 | Review a PR, or "do review rounds" | `/home/matias/agent-instructions/skills/pr-review-rounds/SKILL.md` |
 | Write or update the review handoff comment of a PR | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff/SKILL.md` |
+| Set or explain the risk tier of a PR, or write a `.claude/risk-tiers.yml` policy | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier/SKILL.md` |
 | Open a PR, or push a commit to a PR, when the change can change what a user sees; or take a screenshot or record a video as test evidence | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
 | Open a PR in a repo of the `WordPress` org or the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
 | Post a review or a review thread reply on a PR in the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
