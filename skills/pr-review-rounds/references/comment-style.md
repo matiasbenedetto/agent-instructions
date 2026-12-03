@@ -131,19 +131,35 @@ Add one more line only if a person waits for an answer, for example
 "The question to @<login> about the retry limit is still open." Put that line
 in the `note` key of the findings file.
 
-Example of a reply in the thread of finding 1:
+Example of finding 1 after `mark-result.py --fixed abc1234 --note "A new
+test covers two locales."`:
 
 ```markdown
-🤖 Fixed in abc1234. A new test covers two locales.
+🤖 1. ✅ abc1234 · **High**: after a visitor opens a page in English, a
+French visitor gets the English page from the cache. Add the locale to
+the cache key.
+
+✅ A new test covers two locales.
 ```
 
-Example of the results comment of a round. Items from a review body have
-the name of the reviewer:
+Write a note only when the reader needs more than the SHA. Keep it to one
+sentence. For "not valid", the reason is the result line, for example
+`❌ The loader runs only after the deploy of #123.`
+
+Example of a reply in the thread of finding 1, for a result that the
+script does not write:
+
+```markdown
+🤖 Deferred to #456, because the fix is in the shared log code.
+```
+
+Example of the results comment of a round. It has only the results that
+the script cannot write into a finding. Items from a review body have the
+name of the reviewer:
 
 ```markdown
 🤖 Round 2 results:
 
-1. Fixed in abc1234.
-3. Not valid: the loader runs only after the deploy of #123.
+3. Fixed in part in abc1234: the README is correct. The migration guide is still open, because it needs a product decision.
 - mtbatchelder, logging item: deferred to #456, because the fix is in the shared log code.
 ```
