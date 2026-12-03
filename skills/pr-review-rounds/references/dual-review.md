@@ -73,6 +73,8 @@ Give the two reviewers the same brief. Put these items in it:
   the code that calls it; look for bugs, edge cases, security problems,
   missing tests, and regressions; then look at clarity and the repo
   conventions.
+- For a re-vendor PR, the rule "Vendored code" of the skill, as
+  written, and the paths of the vendored files.
 - The output format: for each finding, a severity, a `file:line`, the
   problem, the evidence, and a proposed fix. Also the SHAs that the
   reviewer read, and the parts of the code that it could not read.
