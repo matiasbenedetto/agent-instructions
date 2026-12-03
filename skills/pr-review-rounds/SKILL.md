@@ -251,6 +251,8 @@ change from the author.
   `file:line`.
 - Post no more than three Low findings in one round. Keep the ones with
   the most effect, and drop the others.
+- Do not post a dropped finding in a later round. A dropped finding is
+  not a new finding for the stop conditions.
 - A finding from another reviewer or a bot is not in this limit. Give it
   a result in step 7.
 
