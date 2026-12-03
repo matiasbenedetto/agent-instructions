@@ -182,6 +182,7 @@ A PR is stacked when its base branch is the head branch of another open PR.
      a proposed fix. Continue the numbers from the earlier rounds.
    - Do not report a finding again when another reviewer or a bot already
      reported it. Reply to their item in step 7 instead.
+   - Before you post, apply "Choose the findings to post" below.
 4. Post the findings as one review.
    - Write the findings file and run `scripts/post-review.py`. See
      "Findings file" below.
@@ -199,6 +200,8 @@ A PR is stacked when its base branch is the head branch of another open PR.
      change the description of an ability. Read it before the edit, not
      after.
    - Make small commits. Put the finding number in each commit message.
+   - Write the commit subject as the result of the fix, not as a list of
+     the edits. Use the commit convention of the repo.
    - Before you push, find all the tests that check the changed file, and
      run them. Include the repo-wide gate tests, for example tests that scan
      all descriptions or all config entries. To find them, search the test
@@ -225,6 +228,34 @@ A PR is stacked when its base branch is the head branch of another open PR.
      obey `/home/matias/agent-instructions/topics/pr-reviewers.md`.
 8. Start the next round at step 1.
 
+## Choose the findings to post
+
+Each comment costs the author time. Post only the findings that need a
+change from the author.
+
+- Post a finding when it is one of these:
+  - A bug, a regression, a security problem, or data loss.
+  - A missing test for new or changed behavior.
+  - A break of a rule in a repo instruction file, or a failed check.
+  - Text that is wrong, for example a README or an error message that
+    tells the reader something false.
+- Do not post these:
+  - A style preference that no linter and no repo rule asks for.
+  - A "consider", "maybe", or "nice to have" idea with no problem.
+  - A finding that you cannot confirm in the code.
+  - A risk that needs an unlikely input and has no real effect.
+  - Praise, or a note that only describes the change.
+- Merge the findings that have one cause or one fix into one finding.
+- Post a Low finding in the review body, not as an inline comment. Set
+  `"inline": false` in the findings file. The script adds the
+  `file:line`.
+- Post no more than three Low findings in one round. Keep the ones with
+  the most effect, and drop the others.
+- Do not post a dropped finding in a later round. A dropped finding is
+  not a new finding for the stop conditions.
+- A finding from another reviewer or a bot is not in this limit. Give it
+  a result in step 7.
+
 ## Findings file
 
 `post-review.py` reads a JSON file:
@@ -236,17 +267,19 @@ A PR is stacked when its base branch is the head branch of another open PR.
   "note": "",
   "findings": [
     { "n": 1, "severity": "High", "path": "src/cache.ts", "line": 48,
-      "body": "the key ignores `locale`, so two locales share one entry. Add `locale` to the key." },
+      "body": "a French visitor gets the English page from the cache. Add the locale to the cache key." },
     { "n": 2, "severity": "Low", "path": "src/a.ts", "start_line": 10, "line": 14,
-      "body": "..." },
+      "inline": false, "body": "..." },
     { "n": 3, "severity": "Medium",
-      "body": "the PR adds a cache, but the README still says that each call reads the file. Update the README." }
+      "body": "the README still tells readers that each call reads the file, but the PR adds a cache. Update the README." }
   ]
 }
 ```
 
 - A finding with `path` and `line` becomes an inline comment, if the line is
   in a hunk of the diff. Otherwise the script puts it in the review body.
+- `"inline": false` puts a finding in the review body. The script then
+  adds the `path:line` before the body.
 - `line` is the line number in the new file. The script supports only lines
   of the new file, so a finding on a deleted line goes to the review body.
 - `note` is optional. The script adds it to the "no new findings" comment.
