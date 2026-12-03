@@ -8,12 +8,13 @@ findings.json:
    "note": "optional, only for a round with no findings",
    "findings": [
      {"n": 1, "severity": "High", "path": "a.php", "line": 48, "body": "..."},
-     {"n": 2, "severity": "Low", "path": "a.php", "start_line": 10, "line": 14, "body": "..."},
+     {"n": 2, "severity": "Low", "path": "a.php", "start_line": 10, "line": 14,
+      "inline": false, "body": "..."},
      {"n": 3, "severity": "Medium", "body": "..."}]}
 
 A finding with "path" and "line" becomes an inline comment when all its lines
 are in a hunk of the diff. Otherwise it goes in the review body with its
-file:line. With no findings, the script posts the PR comment
+file:line. "inline": false also puts a finding in the review body. With no findings, the script posts the PR comment
 "Round N: no new findings." The review uses the event COMMENT.
 
 With --head, the script stops before it posts when the head commit of the PR
@@ -91,7 +92,13 @@ def check(findings):
 
 
 def text(f):
-    return f"{f['n']}. **{f['severity']}**: {f['body'].strip()}"
+    # Indent the lines after the first, so that a <details> block or a
+    # second paragraph stays in the list item of the finding.
+    lead = f"{f['n']}. "
+    first, *rest = f['body'].strip().split("\n")
+    pad = " " * len(lead)
+    rest = [pad + r if r.strip() else r for r in rest]
+    return "\n".join([f"{lead}**{f['severity']}**: {first}", *rest])
 
 
 def signed(prefix, body):
@@ -169,7 +176,7 @@ def main():
     for f in findings:
         path, line = f.get("path"), f.get("line")
         start = f.get("start_line", line)
-        ok = path and line and all(
+        ok = f.get("inline", True) and path and line and all(
             n in valid.get(path, set()) for n in range(start, line + 1))
         if ok:
             c = {"path": path, "line": line, "side": "RIGHT",

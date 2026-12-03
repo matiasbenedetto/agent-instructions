@@ -1,6 +1,8 @@
 # Comment style
 
 A person reads each comment. Write only what the reader needs to act on.
+Fewer and shorter comments get more attention. See "Choose the findings
+to post" in `SKILL.md` for what to post.
 
 Use the first rule below for every PR comment, except the handoff
 comment. Use the other rules for round comments and replies. Use
@@ -42,6 +44,75 @@ the format of the handoff comment, which starts with its hidden marker.
   fix, or a question.
 - Do not repeat the PR description or the diff.
 - Put long output, such as a log or a stack trace, in a `<details>` block.
+- Write about the code and the change only. Do not name me, a skill, an
+  agent, a model, a tool, or a reviewer that found a finding. Do not
+  write "both reviewers" or "Codex found". The model line is the one
+  permitted sign of automation.
+
+## Write each finding for two readers
+
+A person scans the visible text to learn what is wrong and what to do.
+A reviewer or an agent who needs the cause opens the `Details` block.
+
+The visible text:
+
+- Write one to three sentences. Use plain words for a reader who knows
+  the product but did not read the code.
+- First, tell what goes wrong and when, as a user or a maintainer sees
+  it. Then tell the fix in one sentence.
+- Do not explain the mechanism. Write "Two languages show the same
+  cached page", not "the key ignores `locale`".
+- Use no more than two code spans. Keep only the names that the reader
+  must change or search for.
+- Do not repeat the code. Do not add praise, a greeting, or a question
+  that only asks for agreement.
+
+The `Details` block:
+
+- Put the cause, the call path, the steps to reproduce, the identifiers,
+  and the test commands in it.
+- Use this form. Keep the empty line after `<summary>`, or GitHub does
+  not render the Markdown in the block:
+
+  ```markdown
+  <details>
+  <summary>Details</summary>
+
+  The cause and the evidence go here.
+  </details>
+  ```
+
+- Leave out the block when the visible text tells all that the reader
+  needs. Most findings need no block.
+- Keep a suggestion block outside the `Details` block, so that the author
+  can apply it.
+
+Example of a finding, before:
+
+```markdown
+1. **High**: `getCacheKey()` in `src/cache.ts` builds the key from
+   `postId` and `version` only. Because `locale` is not part of the key,
+   a request for `fr` after a request for `en` returns the `en` entry,
+   since `get()` finds a hit. This also affects the REST endpoint, which
+   calls the same helper. I traced it through `render()` and `fetchPage()`.
+   Add `locale` to the key and add a test with two locales.
+```
+
+The same finding, after:
+
+```markdown
+1. **High**: after a visitor opens a page in English, a French visitor
+   gets the English page from the cache. Add the locale to the cache key.
+
+   <details>
+   <summary>Details</summary>
+
+   `getCacheKey()` uses only `postId` and `version`. `render()` and the
+   REST endpoint both call it. A test with two locales shows the problem.
+   </details>
+```
+
+## Examples of full comments
 
 Example of a review body. Findings 1 and 2 are inline comments:
 
@@ -50,8 +121,8 @@ Example of a review body. Findings 1 and 2 are inline comments:
 
 Round 2: 3 findings, 2 inline.
 
-3. **Medium**: the PR adds a cache, but the README still says that each
-   call reads the file. Update the README.
+3. **Medium**: the README still tells readers that each call reads the
+   file, but the PR adds a cache. Update the README.
 ```
 
 Example of a full comment for a round with no findings:

@@ -200,7 +200,9 @@ Do this before you post anything on the PR.
    the reviewers do: if the checkout is not clean at the head SHA, use
    `git show <head SHA>:<path>`.
 6. If the two reviewers disagree, decide by the code.
-7. Give the findings numbers. Continue from the last number of the
+7. Apply "Choose the findings to post" of `SKILL.md` to the reviewer
+   findings that are left.
+8. Give the findings numbers. Continue from the last number of the
    earlier rounds. Do not use the numbers of the reviewers.
 
 This section applies only to the reviewer findings. Each item of the open
