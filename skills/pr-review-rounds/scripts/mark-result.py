@@ -23,8 +23,8 @@ A second run replaces the mark and the result line, so you can run it again,
 for example with a new SHA after a rebase.
 
 With --fixed, the script stops when <sha> is not in the branch of the PR.
-For an inline finding, the script then resolves the thread. A review-body
-finding has no thread.
+For an inline finding, the script resolves the thread for both results. A
+review-body finding has no thread.
 
 The script reads the comment again just before the edit, and checks the
 saved text after the edit.
