@@ -47,6 +47,7 @@ not load it.
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
 | `topics/ai-review-before-pr.md` | A local run of the AI review CLI (`automattor`, `review-wapuu`) before a new PR |
+| `topics/writing-tests.md` | Tests in Automattic projects: the test skill to obey, the static checks, and the unit-tests plugin |
 
 ## Skills
 
