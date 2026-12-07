@@ -76,14 +76,15 @@ Give the two reviewers the same brief. Put these items in it:
 - The sections "Choose the findings to post" and "Nitpicks" of the skill,
   as written.
 - This rule, as written: "Report only functionality, security, and
-  performance problems, missing tests, explicit repo rule breaks, and
-  failed checks. Do not report a nitpick. 'No findings' is a good result."
+  performance problems, missing tests, explicit repo rule breaks, failed
+  checks, and false text that makes a reader or an agent do a wrong
+  action. Do not report a nitpick. 'No findings' is a good result."
 - For a re-vendor PR, the rule "Vendored code" of the skill, as
   written, and the paths of the vendored files.
 - The output format: for each finding, a severity, a category, a
   `file:line`, the problem, the failure scenario, the evidence, and a
   proposed fix. The category is functionality, security, performance,
-  test, rule, or check. Also the SHAs that the
+  test, rule, check, or text. Also the SHAs that the
   reviewer read, and the parts of the code that it could not read.
 - These limits, as written:
   - "Only read and report. Do not edit files. Do not run git commit,
