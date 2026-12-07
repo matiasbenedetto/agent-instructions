@@ -323,8 +323,8 @@ change from the author.
 ## Nitpicks
 
 A nitpick is a comment that changes no behavior, no security, and no
-performance. Do not report a nitpick, and do not fix one. These are
-nitpicks:
+performance. Do not report a nitpick. Do not fix a nitpick from a bot.
+These are nitpicks:
 
 - Style, formatting, or naming that no linter and no explicit repo rule
   asks for.
