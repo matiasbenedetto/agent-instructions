@@ -271,7 +271,9 @@ gets its review in its own repo, before the release.
      in the same PR comment. If an item needs a decision from me, ask me,
      and do not give it a result.
    - Give each result: "fixed" with the commit SHA, "not valid" with the
-     reason, or "deferred" with the reason.
+     reason, "deferred" with the reason, or "not fixed: nitpick" for a
+     nitpick from a bot. For a bot nitpick in a review thread, reply with
+     the result, and resolve the thread.
    - Keep each result to one line. Add more text only for "not valid" and
      "deferred".
    - Reply in each review thread from other people that you addressed, and
