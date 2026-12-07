@@ -95,8 +95,11 @@ Do these steps when the branch adds or changes tests.
 Do this in a review of a PR by another person, and in the review rounds of
 `/home/matias/agent-instructions/skills/pr-review-rounds/SKILL.md`.
 
-- Apply sections 1 to 3 of the skill to the new and changed tests. Do not
-  edit the tests of other persons. Report findings.
+- Apply sections 1 to 3 of the skill to the new and changed tests. Report
+  the findings.
+- Do not edit a test that the PR does not change. In the review rounds,
+  fix the valid findings in the tests of the PR, as step 6 of
+  `pr-review-rounds` tells.
 - In wpcom, run `check-tests.php` on the PR branch, as in step 2 above.
   Also read the "Don't flag" lists in
   `wp-content/lib/ai/review-guidelines/test-*.md`.
