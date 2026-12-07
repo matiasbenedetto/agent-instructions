@@ -201,6 +201,9 @@ gets its review in its own repo, before the release.
    - Include the feedback from other people and from bots, not only yours.
    - Include the low-severity items of a bot, for example a list "below
      the review threshold". Validate each item as you validate a finding.
+   - Do not fix a nitpick from a bot. Give it the result "not fixed:
+     nitpick" in step 7. "Nitpicks" below tells what a nitpick is. A
+     nitpick from a person gets a fix, because a person asked for it.
    - Include each failed check as a finding. Exception: in a PR for the
      wpcom codebase, do not include a failed `wpcut` check.
 3. Review the full diff against the base branch as carefully as possible.
@@ -213,10 +216,13 @@ gets its review in its own repo, before the release.
      see `/home/matias/agent-instructions/topics/wpcom-sandbox.md`.
    - Read the changed code and the code that calls it, not only the diff lines.
    - For vendored code, obey "Vendored code" above.
-   - Look for bugs, edge cases, security problems, missing tests, and
-     regressions. Then look at clarity and the conventions of the repo.
-   - Give each finding a number, a severity, a `file:line`, the problem, and
-     a proposed fix. Continue the numbers from the earlier rounds.
+   - Look for bugs, edge cases, security problems, performance problems,
+     missing tests, and regressions. Check the explicit rules of the repo
+     instruction files.
+   - Do not look for nitpicks. See "Nitpicks" below.
+   - Give each finding a number, a severity, a `file:line`, the problem, the
+     failure scenario, and a proposed fix. Continue the numbers from the
+     earlier rounds.
    - Do not report a finding again when another reviewer or a bot already
      reported it. Reply to their item in step 7 instead.
    - Before you post, apply "Choose the findings to post" below.
@@ -282,19 +288,28 @@ gets its review in its own repo, before the release.
 Each comment costs the author time. Post only the findings that need a
 change from the author.
 
-- Post a finding when it is one of these:
-  - A bug, a regression, a security problem, or data loss.
-  - A missing test for new or changed behavior.
-  - A break of a rule in a repo instruction file, or a failed check.
-  - Text that is wrong, for example a README or an error message that
-    tells the reader something false.
+- Post a finding only when it is one of these:
+  - Functionality: a bug, a regression, data loss, or a wrong result.
+  - Security: for example a missing permission check, an injection, or a
+    leak of private data.
+  - Performance: for example a query in a loop, an unbounded load, or a
+    slow path on a hot request.
+  - A missing test for new or changed behavior that can break.
+  - A break of an explicit rule in a repo instruction file.
+  - A failed check.
+  - Text that is false and makes a reader or an agent do a wrong action,
+    for example an error message, a README, or an agent instruction.
+- Each finding must have a failure scenario: a real input or state, and
+  the wrong result that it causes. A finding with no failure scenario is
+  a nitpick.
 - Do not post these:
-  - A style preference that no linter and no repo rule asks for.
-  - A "consider", "maybe", or "nice to have" idea with no problem.
+  - A nitpick. See "Nitpicks" below.
   - A finding that you cannot confirm in the code.
   - A risk that needs an unlikely input and has no real effect.
   - Praise, or a note that only describes the change.
 - Merge the findings that have one cause or one fix into one finding.
+- Low is for a real problem with a small effect. A nitpick is not a Low
+  finding.
 - Post a Low finding in the review body, not as an inline comment. Set
   `"inline": false` in the findings file. The script adds the
   `file:line`.
@@ -304,6 +319,23 @@ change from the author.
   not a new finding for the stop conditions.
 - A finding from another reviewer or a bot is not in this limit. Give it
   a result in step 7.
+
+## Nitpicks
+
+A nitpick is a comment that changes no behavior, no security, and no
+performance. Do not report a nitpick, and do not fix one. These are
+nitpicks:
+
+- Style, formatting, or naming that no linter and no explicit repo rule
+  asks for.
+- The wording of a comment, a doc, or a message that is not false.
+- A refactor, a simplification, or a move of code, with no bug.
+- A "consider", "maybe", or "nice to have" idea.
+- A check for an input or a state that the code cannot get.
+- Consistency with other code, when no explicit repo rule asks for it.
+
+When you are not sure, write the failure scenario. If you cannot write
+one, the item is a nitpick.
 
 ## Findings file
 
@@ -356,7 +388,8 @@ are true:
 
 - The last review round found no new findings.
 - All the feedback from me, from other people, and from bots has a reply
-  or a result mark, and each valid item has a fix. This includes each item in a review body
+  or a result mark, and each valid item has a fix. A bot nitpick needs
+  only the result "not fixed: nitpick". This includes each item in a review body
   and each low-severity item of a bot, not only the review threads. Run
   `collect-feedback.py` again to check.
 - The PR has no merge conflict. `collect-feedback.py` prints the mergeable

@@ -71,12 +71,19 @@ Give the two reviewers the same brief. Put these items in it:
   the list already has it, unless the fix is wrong.
 - The review checklist of step 3 of the skill: read the changed code and
   the code that calls it; look for bugs, edge cases, security problems,
-  missing tests, and regressions; then look at clarity and the repo
-  conventions.
+  performance problems, missing tests, and regressions; check the
+  explicit rules of the repo instruction files.
+- The sections "Choose the findings to post" and "Nitpicks" of the skill,
+  as written.
+- This rule, as written: "Report only functionality, security, and
+  performance problems, missing tests, explicit repo rule breaks, and
+  failed checks. Do not report a nitpick. 'No findings' is a good result."
 - For a re-vendor PR, the rule "Vendored code" of the skill, as
   written, and the paths of the vendored files.
-- The output format: for each finding, a severity, a `file:line`, the
-  problem, the evidence, and a proposed fix. Also the SHAs that the
+- The output format: for each finding, a severity, a category, a
+  `file:line`, the problem, the failure scenario, the evidence, and a
+  proposed fix. The category is functionality, security, performance,
+  test, rule, or check. Also the SHAs that the
   reviewer read, and the parts of the code that it could not read.
 - These limits, as written:
   - "Only read and report. Do not edit files. Do not run git commit,
@@ -198,7 +205,8 @@ Do this before you post anything on the PR.
 4. Remove a finding that an item of the open feedback already has. Reply
    to that item in step 7 of the skill.
 5. Read the code for each reviewer finding. Remove a reviewer finding
-   that you cannot confirm. Keep a note of the reason. Read the code as
+   that you cannot confirm. Remove a nitpick, and a finding with a failure
+   scenario that the code cannot get. Keep a note of the reason. Read the code as
    the reviewers do: if the checkout is not clean at the head SHA, use
    `git show <head SHA>:<path>`.
 6. If the two reviewers disagree, decide by the code.
@@ -227,7 +235,9 @@ step 7 of the skill. A result can be "not valid" with the reason.
 
 - In the round summary in the thread, give the source of each finding
   (Claude, Codex, or both).
-- List the removed reviewer findings with the reason.
+- List the removed reviewer findings with the reason. For the nitpicks,
+  give only the number for each reviewer, for example "Codex: 6
+  nitpicks removed".
 - For the stop conditions of the skill, count only the reconciled
   findings.
 - When you push a fix in a round, that round has new findings. The next
