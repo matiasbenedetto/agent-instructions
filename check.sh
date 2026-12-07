@@ -106,6 +106,7 @@ external_files=(
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/SKILL.md"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/pr-reviewers"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/restore-team"
+	"$HOME/dev/a8c/ai-review-cli/bin/a8c-review"
 )
 for file in "${external_files[@]}"; do
 	if [ -f "$file" ]; then
