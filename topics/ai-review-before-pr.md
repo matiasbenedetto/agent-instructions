@@ -61,10 +61,12 @@ On the sandbox, for wpcom (obey
 
 ```bash
 ssh wpcom-sandbox 'cd ~/ai-review-cli && bin/a8c-review review -q \
-    --path=<worktree> --base=origin/trunk --head=HEAD > /tmp/ai-review-<branch>.json'
+    --path=<worktree> --base=origin/trunk --head=HEAD' > <scratchpad>/ai-review.json
 ```
 
-4. Read the result with `jq`:
+The JSON result goes to stdout, so it comes back to this computer.
+
+4. Read the result in `<scratchpad>` with `jq`:
 
 ```bash
 jq -r '"\(.outcome) verdict=\(.verdict.decision // "none") cost=\(.usage.cost_usd)"' ai-review.json
@@ -96,7 +98,8 @@ When the review cannot run, stop and tell me before you open the PR:
 
 ## Update the CLI
 
-Update the CLI when CI shows a newer version, or once each month:
+Update the CLI once each month, or when `bin/a8c-review engines` or a
+preflight check fails:
 
 ```bash
 cd /home/matias/dev/a8c/ai-review-cli && git pull --ff-only && composer install && npm ci
