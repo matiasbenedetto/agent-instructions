@@ -219,6 +219,9 @@ gets its review in its own repo, before the release.
    - Look for bugs, edge cases, security problems, performance problems,
      missing tests, and regressions. Check the explicit rules of the repo
      instruction files.
+   - When the diff adds or changes tests in an Automattic project, obey
+     "Review the tests of a PR" in
+     `/home/matias/agent-instructions/topics/writing-tests.md`.
    - Do not look for nitpicks. See "Nitpicks" below.
    - Give each finding a number, a severity, a `file:line`, the problem, the
      failure scenario, and a proposed fix. Continue the numbers from the
@@ -245,6 +248,8 @@ gets its review in its own repo, before the release.
    - Make small commits. Put the finding number in each commit message.
    - Write the commit subject as the result of the fix, not as a list of
      the edits. Use the commit convention of the repo.
+   - Before you add or change a test in an Automattic project, obey
+     `/home/matias/agent-instructions/topics/writing-tests.md`.
    - Before you push, find all the tests that check the changed file, and
      run them. Include the repo-wide gate tests, for example tests that scan
      all descriptions or all config entries. To find them, search the test
