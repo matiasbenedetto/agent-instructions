@@ -46,6 +46,7 @@ not load it.
 | `topics/pr-reviewers.md` | A pointer to the `pr-reviewers` skill of the Big River repo: reviewers for a new PR, and the team request after a review |
 | `topics/browser-work.md` | Browser tasks |
 | `topics/wpcom-site-setup.md` | Plan and domain choices for WordPress.com test sites |
+| `topics/ai-review-before-pr.md` | A local run of the AI review CLI (`automattor`, `review-wapuu`) before a new PR |
 
 ## Skills
 
