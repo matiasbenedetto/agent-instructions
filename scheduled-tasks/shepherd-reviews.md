@@ -25,7 +25,7 @@ The limit applies to the whole run. Obey it in sections C, D, R, and S.
    - Do not count a thread when its only pending background task is a pull-request watch monitor ("Watching pull request ..."). If that thread gets a section S message, it uses a free slot (L.4).
    - Also count a review thread with a different status when it has an active reviewer child. To find these children, call t3_thread_list with allProjects: true, includeSubagents: true, and the same statuses. A reviewer child has a parentThreadId and a title that starts with "Claude reviewer " or "Codex reviewer ". Count each parent thread one time only.
    - Never count a reviewer child as a review thread.
-3. Free slots = 5 minus that count. If the free slots are 0 or less, start no thread, resume no thread, and send no message in this run. Go to section E.
+3. Free slots = 5 minus that count. If the free slots are 0 or less, start no thread, resume no thread, and send no message in this run. Do only section B and step D.0, because a PR link is not a message. Then go to section E.
 4. Each thread that you start (C), resume (R), send a new round to (D), or send a message to (S) uses one free slot. This is also true for a thread that is not a review thread. Stop when no free slot is left.
 5. Use the free slots in this order: first section R, then section S, then section D, then section C.
 6. Never stop or interrupt a running thread to make a free slot.
@@ -128,6 +128,7 @@ Start a thread only while a free slot is left (section L). If no slot is left, l
    - "comments only": all other authors.
    - An explicit `pushPolicy` from shepherd (on the PR, the person, or the repo) that forbids pushes always gives "comments only".
 5. Use the message template below. Put the marker on the first line.
+6. Link the PR to the new thread right after you create it. Call the T3 `link_pull_request` tool with the `threadId` of the new thread and the PR URL. The thread then shows the PR number as a link that opens the PR. If the call fails, try it one more time. If it fails again, report the thread as "PR not linked".
 
 ```
 shepherd-review: <owner>/<repo>#<number>
@@ -143,6 +144,7 @@ Also read and obey these files first:
 - /home/matias/agent-instructions/topics/ui-screenshots.md (for test evidence)
 
 Rules for this PR:
+0. If the PR is not linked to this thread, link it with the T3 `link_pull_request` tool (the PR URL above). Do this before the first round.
 1. If the push permission is "commit allowed":
    - Commit the fixes for the valid findings to the PR branch and push them. The author is on my team, so you do not need to ask before you push.
    - Make small commits. Put the finding number in each commit message.
@@ -160,7 +162,9 @@ Rules for this PR:
 
 ## D. Start a new review round in a thread that exists
 
-Do this only for a PR that already has a thread from section B, and only while a free slot is left (section L).
+0. Make sure that the thread has its PR linked. Do this step for each PR that has a thread from section B, also when no free slot is left. It uses no free slot. Get the linked PRs of the thread from its `pullRequests` field. If the thread has no such field, call `list_thread_pull_requests` with the `threadId`. If the PR URL is not in the linked PRs, call the T3 `link_pull_request` tool with the `threadId` of the thread and the PR URL. Report the threads that you linked.
+
+Do the steps below only for a PR that already has a thread from section B, and only while a free slot is left (section L).
 
 1. Read the thread status with t3_thread_list (already done in B.2). Do nothing if the status is running, starting, queued, preparing, waiting, or interrupted. Section R handles interrupted threads. Also do nothing if the thread has an active reviewer child (see L.2), or if it got a section S message in this run.
 2. Do nothing if the thread is snoozed. A settled thread is not a reason to skip: if the PR changed after our last review (D.3), start a new round in the settled thread.
@@ -190,6 +194,7 @@ End the run with a short list:
 - The stalled threads that got a message, with the case (S1–S4).
 - The stalled threads that need you, with the reason.
 - The threads you started, with the push permission of each.
+- The threads where you linked the PR, and the threads with "PR not linked".
 - The threads where you started a new review round, with the reason.
 - The PRs and threads that wait for a free slot.
 - The PRs you skipped, with the link to the thread that already exists.
