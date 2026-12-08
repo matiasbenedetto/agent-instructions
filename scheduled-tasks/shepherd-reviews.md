@@ -25,7 +25,7 @@ The limit applies to the whole run. Obey it in sections C, D, R, and S.
    - Do not count a thread when its only pending background task is a pull-request watch monitor ("Watching pull request ..."). If that thread gets a section S message, it uses a free slot (L.4).
    - Also count a review thread with a different status when it has an active reviewer child. To find these children, call t3_thread_list with allProjects: true, includeSubagents: true, and the same statuses. A reviewer child has a parentThreadId and a title that starts with "Claude reviewer " or "Codex reviewer ". Count each parent thread one time only.
    - Never count a reviewer child as a review thread.
-3. Free slots = 5 minus that count. If the free slots are 0 or less, start no thread, resume no thread, and send no message in this run. Go to section E.
+3. Free slots = 5 minus that count. If the free slots are 0 or less, start no thread, resume no thread, and send no message in this run. Do only section B and step D.0, because a PR link is not a message. Then go to section E.
 4. Each thread that you start (C), resume (R), send a new round to (D), or send a message to (S) uses one free slot. This is also true for a thread that is not a review thread. Stop when no free slot is left.
 5. Use the free slots in this order: first section R, then section S, then section D, then section C.
 6. Never stop or interrupt a running thread to make a free slot.
