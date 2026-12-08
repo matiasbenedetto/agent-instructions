@@ -162,7 +162,7 @@ Rules for this PR:
 
 ## D. Start a new review round in a thread that exists
 
-0. Make sure that the thread has its PR linked. Do this step for each PR that has a thread from section B, also when no free slot is left. It uses no free slot. If the `pullRequests` field of the thread does not have the PR URL, call the T3 `link_pull_request` tool with the `threadId` of the thread and the PR URL. Report the threads that you linked.
+0. Make sure that the thread has its PR linked. Do this step for each PR that has a thread from section B, also when no free slot is left. It uses no free slot. Get the linked PRs of the thread from its `pullRequests` field. If the thread has no such field, call `list_thread_pull_requests` with the `threadId`. If the PR URL is not in the linked PRs, call the T3 `link_pull_request` tool with the `threadId` of the thread and the PR URL. Report the threads that you linked.
 
 Do the steps below only for a PR that already has a thread from section B, and only while a free slot is left (section L).
 
