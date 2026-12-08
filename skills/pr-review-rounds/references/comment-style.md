@@ -131,20 +131,24 @@ Add one more line only if a person waits for an answer, for example
 "The question to @<login> about the retry limit is still open." Put that line
 in the `note` key of the findings file.
 
+`mark-result.py` does not change the text of the finding. It adds the
+result as an update line after the end of the finding, with an empty line
+before it. The "Update:" label tells the reader that the line came after
+the review. Do not edit the first line of a finding to add a result.
+
 Example of finding 1 after `mark-result.py --fixed abc1234 --note "A new
 test covers two locales."`:
 
 ```markdown
-🤖 1. ✅ abc1234 · **High**: after a visitor opens a page in English, a
-French visitor gets the English page from the cache. Add the locale to
-the cache key.
+🤖 1. **High**: after a visitor opens a page in English, a French visitor
+gets the English page from the cache. Add the locale to the cache key.
 
-✅ A new test covers two locales.
+**Update:** ✅ Fixed in abc1234. A new test covers two locales.
 ```
 
 Write a note only when the reader needs more than the SHA. Keep it to one
-sentence. For "not valid", the reason is the result line, for example
-`❌ The loader runs only after the deploy of #123.`
+sentence. For "not valid", the reason is in the update line, for example
+`**Update:** ❌ Not valid. The loader runs only after the deploy of #123.`
 
 Example of a reply in the thread of finding 1, for a result that the
 script does not write:

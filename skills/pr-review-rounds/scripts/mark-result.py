@@ -10,17 +10,17 @@ inline comments and in the bodies of your own reviews. A comment of another
 account is never changed. If the script finds no match or more than one
 match, it stops. Give --in with the comment ID or the review ID to choose one.
 
-The script edits the first line of the finding:
-  1. **High**: ...              becomes
-  1. ✅ abc1234 · **High**: ...    (--fixed)
-  1. ❌ not valid · **High**: ...  (--not-valid)
-and adds a result line at the end of the finding, for --not-valid and for
---fixed with --note:
-  ❌ <reason>
-  ✅ <note>
+The script keeps the text of the finding. It adds an update line after
+the end of the finding, with an empty line before it:
+  **Update:** ✅ Fixed in abc1234.           (--fixed)
+  **Update:** ✅ Fixed in abc1234. <note>    (--fixed --note <note>)
+  **Update:** ❌ Not valid. <reason>          (--not-valid)
+The "Update:" label tells the reader that the line came after the review.
 
-A second run replaces the mark and the result line, so you can run it again,
-for example with a new SHA after a rebase.
+A second run replaces the update line, so you can run it again, for
+example with a new SHA after a rebase. The script also removes the marks
+of the old format: "✅ abc1234 · " or "❌ not valid · " on the first line,
+and a result line at the end that starts with ✅ or ❌.
 
 With --fixed, the script stops when <sha> is not in the branch of the PR.
 For an inline finding, the script resolves the thread for both results. A
@@ -35,8 +35,10 @@ import re
 import subprocess
 import sys
 
+# The old format put a mark on the first line of the finding. The script
+# removes it, so that the first line has only the text of the finding.
 MARK = r"(?:[✅❌] [^·\n]*· )?"
-RESULT_LINE = re.compile(r"^\s*[✅❌] ")
+RESULT_LINE = re.compile(r"^\s*(?:\*\*Update:\*\* )?[✅❌] ")
 
 
 def parse_url(url):
@@ -70,14 +72,14 @@ def head_re(n):
     return re.compile(rf"^(?P<lead>(?:🤖 )?{n}\. ){MARK}(?P<rest>\*\*)", re.M)
 
 
-def edit(body, n, mark, result, indent):
+def edit(body, n, result, indent):
     """Return the new body, or None when the finding is not in it."""
     lines = body.split("\n")
     rx = head_re(n)
     start = next((i for i, ln in enumerate(lines) if rx.match(ln)), None)
     if start is None:
         return None
-    lines[start] = rx.sub(lambda m: f"{m['lead']}{mark}{m['rest']}", lines[start])
+    lines[start] = rx.sub(lambda m: f"{m['lead']}{m['rest']}", lines[start])
     # The finding ends before the next item of the list, or at the end.
     end = len(lines)
     if indent:
@@ -88,14 +90,13 @@ def edit(body, n, mark, result, indent):
     item = lines[start + 1:end]
     while item and not item[-1].strip():
         item.pop()
-    # Remove the result line of an earlier run, and its empty line.
+    # Remove the update line of an earlier run, and its empty line.
     if item and RESULT_LINE.match(item[-1]):
         item.pop()
         while item and not item[-1].strip():
             item.pop()
-    if result:
-        pad = " " * len(f"{n}. ") if indent else ""
-        item += ["", pad + result]
+    pad = " " * len(f"{n}. ") if indent else ""
+    item += ["", pad + result]
     tail = lines[end:]
     return "\n".join(lines[:start + 1] + item + ([""] + tail if tail else []))
 
@@ -138,11 +139,11 @@ def main():
         if cmp["status"] not in ("ahead", "identical"):
             sys.exit(f"{full[:7]} is not in the branch of the PR. Push the fix "
                      "first, and give the SHA that the branch has.")
-        mark = f"✅ {full[:7]} · "
-        result = f"✅ {opts['--note']}" if opts.get("--note") else ""
+        result = f"**Update:** ✅ Fixed in {full[:7]}."
+        if opts.get("--note"):
+            result += f" {opts['--note']}"
     else:
-        mark = "❌ not valid · "
-        result = f"❌ {opts['--not-valid']}"
+        result = f"**Update:** ❌ Not valid. {opts['--not-valid']}"
 
     want = opts.get("--in")
     found = []
@@ -180,7 +181,7 @@ def main():
     current = json.loads(gh(host, ["api", path]))
     if current["user"]["login"] != me:
         sys.exit(f"The {kind} {cid} is not from {me}. Reply to it as before.")
-    new = edit(current["body"], n, mark, result, indent=(kind == "review"))
+    new = edit(current["body"], n, result, indent=(kind == "review"))
     if new is None:
         sys.exit(f"Finding {n} is no longer in the {kind} {cid}.")
     if dry:
@@ -194,7 +195,7 @@ def main():
             sys.exit(f"The {kind} {cid} does not have the expected text after "
                      "the edit. Another session can have changed it. Read it, "
                      "and run the script again.")
-    print(f"Marked finding {n} in {kind} {cid}: {mark.strip(' ·')}")
+    print(f"Marked finding {n} in {kind} {cid}: {result}")
 
     if kind == "comment":
         q = ("query($owner:String!,$name:String!,$number:Int!,$after:String){"
