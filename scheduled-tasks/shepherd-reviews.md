@@ -137,7 +137,11 @@ Do this section after section S, and before section D. Use the task lists from s
 6. Group the tasks by PR. Each PR gets at most one thread and one message in a run. The message lists all the Q tasks of the PR.
 7. Check for a thread for each PR. Do the checks of section B.2 for the PR. Also call t3_thread_search with the marker "relay-task: <task ID>" for each task, and pass the projectId of the PR's repo project.
    - If a thread for the PR exists, also read its last 10 messages with t3_thread_read, and look for the markers there. The search can miss a marker in a later message.
-   - Remove each task whose marker is already in a thread. That thread has the task.
+   - Remove each task whose marker is already in a thread. That thread has the task. Exception: keep the task when all of these are true. Then send it to the thread again (step Q.9).
+     - The task is still ready. The thread released its claim, or the lease ended.
+     - The thread status is "idle", "completed", or "failed", and its `updatedAt` is more than 30 minutes ago.
+     - The last assistant message does not ask me a question or wait for my decision.
+     - The marker of the task is in the thread less than 3 times. At 3 times, send no message, and report the task as "needs you".
    - If no task is left, do nothing for the PR.
    - A thread for the PR exists: send the tasks to that thread (step Q.9). Obey D.1 and D.2 first, but not the "relay-task:" rule of D.1. If D.1 or D.2 says to do nothing, the tasks wait for the next run.
    - No thread exists: start a thread (step Q.8).
@@ -184,10 +188,10 @@ Rules:
 
 ## B. Rules to avoid duplicate threads
 
-1. Do the steps below for each PR in the list from section A.1. Skip a PR that has a Q task (step Q.2), or a claimed task in the channel "review-queue". Section Q handles a Q task, and another agent works on a claimed task. Do step D.0 for a skipped PR too.
+1. Do the steps below for each PR in the list from section A.1. Skip a PR that has a Q task (step Q.2), or a claimed task with no `labels.reviewer` label in the channel "review-queue" or in a channel that ends in "/review". Section Q handles a Q task, and another agent works on a claimed task. Do step D.0 for a skipped PR too.
    - Skip a PR if its "created" date in the shepherd review queue is more than 10 days before the current date and time. Do not start a thread for it, do not send a message for it, and do not do the duplicate checks for it.
 2. Before you start a thread for a PR, check if a thread for it already exists. Do both checks, across all projects:
-   - t3_thread_list with allProjects: true, includeSubagents: false, and titleContains: "Review <ref>:" (for example "Review engine#193:"). Include settled, completed, and interrupted threads.
+   - t3_thread_list with allProjects: true, includeSubagents: false, and titleContains: "Review <ref>:" (for example "Review engine#193:"). Do it again with titleContains: "Fix <ref>:". Include settled, completed, and interrupted threads.
    - t3_thread_search with the PR URL, and again with the marker "shepherd-review: <owner>/<repo>#<number>". Section Q also starts threads with the title "Fix <ref>:" and the marker "relay-task:". The search with the PR URL finds them. Pass the projectId of the PR's repo project too (wpcom: mcp:ef3dc6fc-f4dc-4379-b905-129f1a350ccc; site-builder-engine: 819c85b2-1bff-46b4-8982-5ddbad19dbd2).
    If any thread matches, do not start a new one. Go to section D for that PR. Never start a second thread for the same PR, even if the first thread finished, failed, stopped, or the PR has new commits.
 

@@ -24,6 +24,9 @@ message, and it does not change your push permission.
    the answer.
 5. Renew the claim before the lease ends. Renew it at least every 45 minutes
    while you work.
+6. If `renew` or `complete` fails because you lost the claim, claim the
+   task again. If another agent holds it now, stop the work on that task,
+   and tell me in this thread.
 
 ## Review task
 
