@@ -82,6 +82,8 @@ option. Obey these rules:
 Use `matias.benedetto@automattic.com` as the email of each commit that you
 push to a PR. This applies to a new PR, and to the fixes that you push to a
 PR in a review. It applies in all repos, also on the wpcom sandbox.
+A pre-receive hook on `github.a8c.com` blocks the merge of a PR that has a
+commit from my personal email.
 
 My global git config has my personal email. Thus, set the email in each repo
 before your first commit there. A rebase, a merge, and a cherry-pick also
