@@ -49,7 +49,7 @@ Continue the review rounds from the point where you stopped. The run stopped onl
 
 In each review round, use two independent reviewers (Claude and Codex), and reconcile their reviews before you post on the PR. Read and obey /home/matias/agent-instructions/skills/pr-review-rounds/references/dual-review.md. It replaces step 3 of the skill and all earlier reviewer instructions in this thread.
 
-If your first message has the marker "relay-task:", obey /home/matias/agent-instructions/skills/pr-review-rounds/references/board-task.md instead of the loop: do one round for a review task, and push only as that file tells.
+If your first message or a later message has the marker "relay-task:", obey /home/matias/agent-instructions/skills/pr-review-rounds/references/board-task.md instead of the loop: do one round for a review task, and push only as that file tells.
 ```
 
 4. A thread that you resume in this run gets no section D message in the same run.
@@ -141,7 +141,7 @@ Do this section after section S, and before section D. Use the task lists from s
      - The task is still ready. The thread released its claim, or the lease ended.
      - The thread status is "idle", "completed", or "failed", and its `updatedAt` is more than 30 minutes ago.
      - The last assistant message does not ask me a question or wait for my decision.
-     - The marker of the task is in the thread less than 3 times. At 3 times, send no message, and report the task as "needs you".
+     - The thread has less than 3 messages with the line "relay-task: <task ID>". Read all pages of the thread with t3_thread_read to count them, not only the last 10 messages. At 3, send no message, and report the task as "needs you".
    - If no task is left, do nothing for the PR.
    - A thread for the PR exists: send the tasks to that thread (step Q.9). Obey D.1 and D.2 first, but not the "relay-task:" rule of D.1. If D.1 or D.2 says to do nothing, the tasks wait for the next run.
    - No thread exists: start a thread (step Q.8).
