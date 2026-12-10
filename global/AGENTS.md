@@ -77,6 +77,17 @@ option. Obey these rules:
 - Ask only about a decision that is mine. If the request, the code, or a
   clear default gives the answer, use that answer and tell me.
 
+# Linear issues
+
+When you name a Linear issue in text that you show me, also give its full
+URL. Write the identifier and the URL together, for example
+`[TEAM-123](https://linear.app/<workspace>/issue/TEAM-123)`. This rule
+applies each time that you name the issue, in each reply.
+
+Use only a URL that the Linear tool or the source text gives you. Do not
+build or guess the URL. If you cannot get it, tell me that the link is
+missing.
+
 # Commit email
 
 Use `matias.benedetto@automattic.com` as the email of each commit that you
