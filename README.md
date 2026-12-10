@@ -70,35 +70,56 @@ that each skill has both links.
 
 ### Skills from other repos
 
-The `pr-review-handoff` and `pr-risk-tier` skills come from the Big River
-repo, with no change. A separate worktree keeps them on `origin/trunk`, so a
-branch change in the main clone does not change the skills:
+All the skills of the Big River repo come from that repo, with no change:
+`pr-review-handoff`, `pr-risk-tier`, `pr-reviewers`, `sbox`,
+`site-builder-logs` and `site-builder-sandbox`. A separate worktree keeps them
+on `origin/trunk`, so a branch change in the main clone does not change the
+skills. Each skill has one link in each skill folder of an agent:
 
 ```
-~/.claude/skills/pr-review-handoff ─┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff
-~/.agents/skills/pr-review-handoff ─┘
-~/.claude/skills/pr-risk-tier ──────┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier
-~/.agents/skills/pr-risk-tier ──────┘
+~/.claude/skills/<skill> ─┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/<skill>
+~/.agents/skills/<skill> ─┘
 ```
 
 Claude Code, Codex and Gemini CLI load the skills through these links. The
 `global/AGENTS.md` table also names each `SKILL.md`, for agents with no skill
-support. `pr-review-handoff` uses `pr-risk-tier` to set the risk tier of a PR.
-To get the latest version, run:
+support. For `pr-reviewers`, `topics/pr-reviewers.md` names the `SKILL.md`
+instead, and the table names the topic. `pr-review-handoff` uses
+`pr-risk-tier` to set the risk tier of a PR. To get the latest version, run:
 
 ```bash
 git -C ~/dev/a8c/team-skills-big-river-trunk fetch origin
 git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
 ```
 
-`./check.sh` checks the `SKILL.md`, its row in `global/AGENTS.md`, and both links of
-each skill in its `external_skills` list. When you add a skill from another
-repo, add its folder to that list.
+`./check.sh` checks these items for each skill in its `external_skills` list:
 
-`topics/pr-reviewers.md` also uses this checkout. It runs the `pr-reviewers`
-and `restore-team` scripts of the `pr-reviewers` skill, with no links.
-`./check.sh` checks each file in its `external_files` list. When a topic
-starts to use another file from this checkout, add the file to that list.
+- The `SKILL.md` file.
+- The path of the `SKILL.md` in `global/AGENTS.md` or in a topic file.
+- Both links.
+
+When you add a skill from another repo, add its folder to that list.
+
+The `site-builder-sandbox` and `site-builder-logs` skills run the
+`big-river-config` and `sandbox-api` commands from the `bin/` folder of the
+Big River repo. A link in `~/bin` puts each command on `PATH`:
+
+```
+~/bin/big-river-config ─> ~/dev/a8c/team-skills-big-river-trunk/bin/big-river-config
+~/bin/sandbox-api ──────> ~/dev/a8c/team-skills-big-river-trunk/bin/sandbox-api
+```
+
+`big-river-config` reads `~/.config/big-river/config.yml`. When the file does
+not exist, the skills ask for the values and write it.
+
+The Big River repo also has Claude Code hooks for some of these skills. Only
+the `big-river` plugin loads these hooks. The links load only the skills, so
+the hooks do not run.
+
+`topics/pr-reviewers.md` also runs the `pr-reviewers` and `restore-team`
+scripts of the `pr-reviewers` skill, by their full path. `./check.sh` checks
+each file in its `external_files` list. When a topic starts to use another
+file from this checkout, add the file to that list.
 
 ## Scheduled tasks
 

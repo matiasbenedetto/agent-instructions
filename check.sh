@@ -78,12 +78,16 @@ for skill in "$repo"/skills/*/; do
 	done
 done
 
-# Each skill from another repo must have its SKILL.md, a row in global/AGENTS.md,
-# and a link in each skill folder of an agent. See "Skills from other repos"
+# Each skill from another repo must have its SKILL.md, a row in global/AGENTS.md
+# or a mention in a topic file, and a link in each skill folder of an agent. See "Skills from other repos"
 # in README.md.
 external_skills=(
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/sbox"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/site-builder-logs"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/site-builder-sandbox"
 )
 for skill in "${external_skills[@]}"; do
 	if [ -f "$skill/SKILL.md" ]; then
@@ -92,8 +96,8 @@ for skill in "${external_skills[@]}"; do
 		echo "MISSING  $skill/SKILL.md (a skill from another repo)"
 		status=1
 	fi
-	if ! grep -qF "\`$skill/SKILL.md\`" "$repo/global/AGENTS.md"; then
-		echo "MISSING  $skill/SKILL.md is not in the global/AGENTS.md table"
+	if ! grep -qF "\`$skill/SKILL.md\`" "$repo/global/AGENTS.md" "$repo"/topics/*.md; then
+		echo "MISSING  $skill/SKILL.md is not in the global/AGENTS.md table or in a topic file"
 		status=1
 	fi
 	for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
@@ -101,9 +105,14 @@ for skill in "${external_skills[@]}"; do
 	done
 done
 
+# Commands from the Big River repo that its skills run. Each command must have
+# a link in ~/bin, which is on PATH. See "Skills from other repos" in README.md.
+for cmd in big-river-config sandbox-api; do
+	check_link "$HOME/bin/$cmd" "$HOME/dev/a8c/team-skills-big-river-trunk/bin/$cmd"
+done
+
 # Files from another repo that a topic uses directly, with no link.
 external_files=(
-	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/SKILL.md"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/pr-reviewers"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/restore-team"
 	"$HOME/dev/a8c/ai-review-cli/bin/a8c-review"

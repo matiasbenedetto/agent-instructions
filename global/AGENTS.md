@@ -133,6 +133,9 @@ session. Do not work from memory of an earlier session.
 | Review a PR, or "do review rounds" | `/home/matias/agent-instructions/skills/pr-review-rounds/SKILL.md` |
 | Write or update the review handoff comment of a PR | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-review-handoff/SKILL.md` |
 | Set or explain the risk tier of a PR, or write a `.claude/risk-tiers.yml` policy | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/pr-risk-tier/SKILL.md` |
+| Work in an sbox local repo, or set up sbox | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/sbox/SKILL.md` |
+| Set up, run, or debug an AI Site Builder build on the wpcom sandbox | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/site-builder-sandbox/SKILL.md` |
+| Find or read the logs of an AI Site Builder build | `/home/matias/dev/a8c/team-skills-big-river-trunk/skills/site-builder-logs/SKILL.md` |
 | Open a PR, or push a commit to a PR, when the change can change what a user sees; or take a screenshot or record a video as test evidence | `/home/matias/agent-instructions/topics/ui-screenshots.md` |
 | Open a PR in a repo of the `WordPress` org or the `Automattic` org | `/home/matias/agent-instructions/topics/pr-reviewers.md` |
 | Open a PR in wpcom, or in a repo of the `Automattic` org or the `woocommerce` org | `/home/matias/agent-instructions/topics/ai-review-before-pr.md` |
