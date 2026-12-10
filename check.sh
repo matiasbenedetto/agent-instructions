@@ -105,6 +105,12 @@ for skill in "${external_skills[@]}"; do
 	done
 done
 
+# Commands from the Big River repo that its skills run. Each command must have
+# a link in ~/bin, which is on PATH. See "Skills from other repos" in README.md.
+for cmd in big-river-config sandbox-api; do
+	check_link "$HOME/bin/$cmd" "$HOME/dev/a8c/team-skills-big-river-trunk/bin/$cmd"
+done
+
 # Files from another repo that a topic uses directly, with no link.
 external_files=(
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/pr-reviewers/scripts/pr-reviewers"

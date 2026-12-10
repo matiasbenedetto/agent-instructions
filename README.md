@@ -100,6 +100,18 @@ git -C ~/dev/a8c/team-skills-big-river-trunk checkout --detach origin/trunk
 
 When you add a skill from another repo, add its folder to that list.
 
+The `site-builder-sandbox` and `site-builder-logs` skills run the
+`big-river-config` and `sandbox-api` commands from the `bin/` folder of the
+Big River repo. A link in `~/bin` puts each command on `PATH`:
+
+```
+~/bin/big-river-config ─> ~/dev/a8c/team-skills-big-river-trunk/bin/big-river-config
+~/bin/sandbox-api ──────> ~/dev/a8c/team-skills-big-river-trunk/bin/sandbox-api
+```
+
+`big-river-config` reads `~/.config/big-river/config.yml`. When the file does
+not exist, the skills ask for the values and write it.
+
 The Big River repo also has Claude Code hooks for some of these skills. Only
 the `big-river` plugin loads these hooks. The links load only the skills, so
 the hooks do not run.
