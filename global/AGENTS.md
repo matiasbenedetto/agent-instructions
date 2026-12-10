@@ -105,6 +105,10 @@ on the remote, `<start>` is `<remote>/<branch>`. For a new PR, it is
 `<remote>/<base branch>`. Do not change the commits of other people, or
 commits that are already on the remote.
 
+If a PR in an Automattic repo already has a commit from my personal email on
+the remote, the hook blocks the merge. Tell me which commits have it. Ask me
+before you rewrite them and force-push.
+
 # Topic files
 
 The rules for each topic are in a separate file. Read the file before the
