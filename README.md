@@ -137,7 +137,7 @@ applies at the next run after you run `git pull` in `~/agent-instructions`.
 
 | File | T3 Code task | Project | Schedule |
 |---|---|---|---|
-| `scheduled-tasks/shepherd-reviews.md` | Reviews from sheperd | No project | Every 10 minutes |
+| `scheduled-tasks/shepherd-reviews.md` | Reviews from sheperd (tasks of the `big-river` review-relay board first, then the shepherd review queue) | No project | Every 10 minutes |
 | `scheduled-tasks/wpcom-sandbox-worktree-cleanup.md` | Remove unused worktrees from WPCOM Sandbox | wpcom | Every 3 hours |
 | `scheduled-tasks/mebenedetto-server-updates.md` | Security updates on the mebenedetto server | mebenedetto | Every day at 12:00 |
 
