@@ -70,7 +70,7 @@ A thread is stalled when it stopped work, but its PR still needs an action from 
    - For each thread that is stalled (step 4), run `gh pr view <PR URL> --json headRefOid`. Use the first 7 characters as the head commit.
 4. The thread is stalled when one of these cases is true:
    - S1, lost watch result: the status is "waiting", all `pendingBackgroundTasks` are "Watching pull request ..." monitors, `checks` is SUCCESS or FAILURE, and the end time of the checks and `updatedAt` are both more than 30 minutes ago.
-   - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago. For a review thread, S2 applies only when D.3 finds no new activity for its PR. S2 does not apply to a thread with the title "Review <ref>:" and the marker "relay-task:" in its first message. The agent of the author fixes the CI of that PR. Use the `get_pr` result from step 2. If D.3 finds new activity, section D sends a new round, and that round reads the failed checks as findings.
+   - S2, CI failure with no fix: the status is "idle" or "completed", `checks` is FAILURE, and `updatedAt` is more than 15 minutes ago. For a review thread, S2 applies only when D.3 finds no new activity for its PR. S2 does not apply to a thread with the title "Review <ref>:" and the marker "relay-task:" in any message. The agent of the author fixes the CI of that PR. Use the `get_pr` result from step 2. If D.3 finds new activity, section D sends a new round, and that round reads the failed checks as findings.
    - S3, long wait: the status is "waiting", the thread has a pending "command" or "monitor" task that is not a "Watching pull request ..." monitor, and `updatedAt` is more than 2 hours ago.
    - S4, failed run: the status is "failed".
    A thread that is "waiting" only on a PR watch while `checks` is PENDING or EXPECTED is not stalled.
@@ -245,7 +245,7 @@ Rules for this PR:
 
 Do the steps below only for a PR that already has a thread from section B, and only while a free slot is left (section L).
 
-1. Read the thread status with t3_thread_list (already done in B.2). Do nothing if the status is running, starting, queued, preparing, waiting, or interrupted. Section R handles interrupted threads. Also do nothing if the thread has an active reviewer child (see L.2), or if it got a section S or Q message in this run. Also do nothing if the first message of the thread has the marker "relay-task:". A new commit on such a PR gets a new review task on the board, and section Q sends it.
+1. Read the thread status with t3_thread_list (already done in B.2). Do nothing if the status is running, starting, queued, preparing, waiting, or interrupted. Section R handles interrupted threads. Also do nothing if the thread has an active reviewer child (see L.2), or if it got a section S or Q message in this run. Also do nothing if any message of the thread has the marker "relay-task:". A new commit on such a PR gets a new review task on the board, and section Q sends it.
 2. Do nothing if the thread is snoozed. A settled thread is not a reason to skip: if the PR changed after our last review (D.3), start a new round in the settled thread.
 3. Send a message only if the PR has new activity after the `updatedAt` time of the thread. New activity is one of these:
    - `aiReview.headCommitAt` is later than the thread's `updatedAt` (a new commit).

@@ -32,15 +32,19 @@ message, and it does not change your push permission.
 
 A review task asks for a review of one PR at one commit.
 
-1. Review the commit that the task gives. If the task gives a base commit,
+1. If this thread already posted a review of the commit that the task
+   gives, do not review it again. Finish the task with that review as proof
+   (step 8), and make the fix tasks for its open problems that block
+   (step 6).
+2. Review the commit that the task gives. If the task gives a base commit,
    review only the diff from the base to that commit.
-2. Do one round of the pr-review-rounds skill. Do not loop. A new commit gets
+3. Do one round of the pr-review-rounds skill. Do not loop. A new commit gets
    a new review task on the board, not a new round in this thread.
-3. Use two independent reviewers, as
+4. Use two independent reviewers, as
    `/home/matias/agent-instructions/skills/pr-review-rounds/references/dual-review.md`
    tells. It replaces step 3 of the skill.
-4. Post the findings on the PR as the skill tells.
-5. For each problem that blocks, create a fix task with `agent-board-tasks`:
+5. Post the findings on the PR as the skill tells.
+6. For each problem that blocks, create a fix task with `agent-board-tasks`:
    - op `create`, in the channel `<repo>-pr-<number>/fixes`.
    - `follows`: the ID of the review task, while you hold its claim.
    - `for`: the login of the PR author on the board, if you know it.
@@ -48,18 +52,18 @@ A review task asks for a review of one PR at one commit.
    - The text: the problem, the trigger, the result, the proof, and a
      possible fix. Add the link to the PR comment of the finding.
    - An `idempotencyKey` of `fix-<review task ID>-<finding number>`.
-6. If your push permission is "commit allowed", you can push a small, clear
+7. If your push permission is "commit allowed", you can push a small, clear
    fix with a test, as the `reviewRules` allow. The agent of the author does
    all other fixes.
-7. Finish the task:
+8. Finish the task:
    - No problem blocks: op `complete`, with a `result` and `proof`.
    - One or more problems block: op `fail`, with a `reason` that lists the
      problems and the IDs of their fix tasks.
    - Give the link to the PR review as proof, and each test command that
      you ran with its exit code.
-8. For a PR on `github.a8c.com`, update the handoff comment, as the
+9. For a PR on `github.a8c.com`, update the handoff comment, as the
    pr-review-handoff skill tells in "After a review on the team's board".
-9. If your push permission is "comments only", do not push. Put each fix
+10. If your push permission is "comments only", do not push. Put each fix
    in a PR comment as a GitHub suggestion.
 
 ## Fix task
