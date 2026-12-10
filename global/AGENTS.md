@@ -77,6 +77,26 @@ option. Obey these rules:
 - Ask only about a decision that is mine. If the request, the code, or a
   clear default gives the answer, use that answer and tell me.
 
+# Commit email
+
+Use `matias.benedetto@automattic.com` as the email of each commit that you
+push to a PR. This applies to a new PR, and to the fixes that you push to a
+PR in a review. It applies in all repos, also on the wpcom sandbox.
+
+My global git config has my personal email. Thus, set the email in each repo
+before your first commit there. A rebase, a merge, and a cherry-pick also
+make commits, so set it before them too:
+
+```bash
+git config user.email matias.benedetto@automattic.com
+```
+
+Before you push, check the author email and the committer email of your new
+commits with `git log --format='%h %ae %ce' <start>..HEAD`. For a PR branch
+on the remote, `<start>` is `<remote>/<branch>`. For a new PR, it is
+`<remote>/<base branch>`. Do not change the commits of other people, or
+commits that are already on the remote.
+
 # Topic files
 
 The rules for each topic are in a separate file. Read the file before the
