@@ -84,8 +84,9 @@ URL. Write the identifier and the URL together, for example
 `[TEAM-123](https://linear.app/<workspace>/issue/TEAM-123)`. This rule
 applies each time that you name the issue, in each reply.
 
-If you do not know the URL, get it from the Linear tool. If you cannot get
-it, tell me that the link is missing.
+Use only a URL that the Linear tool or the source text gives you. Do not
+build or guess the URL. If you cannot get it, tell me that the link is
+missing.
 
 # Commit email
 
