@@ -80,14 +80,20 @@ option. Obey these rules:
 # Commit email
 
 Use `matias.benedetto@automattic.com` as the email of each commit that you
-push to a PR. This applies to a new PR, and to the fixes that you push to a
-PR in a review. It applies in all repos, also on the wpcom sandbox.
-A pre-receive hook on `github.a8c.com` blocks the merge of a PR that has a
-commit from my personal email.
+push to a PR in an Automattic repo. This applies to a new PR, and to the
+fixes that you push to a PR in a review. An Automattic repo is one of these:
 
-My global git config has my personal email. Thus, set the email in each repo
-before your first commit there. A rebase, a merge, and a cherry-pick also
-make commits, so set it before them too:
+- A repo on `github.a8c.com`.
+- A repo of the `Automattic` org on `github.com`.
+- The wpcom checkout on my wpcom sandbox.
+
+A pre-receive hook on `github.a8c.com` blocks the merge of a PR that has a
+commit from my personal email. In all other repos, use the email of the git
+config.
+
+My global git config has my personal email. Thus, set the email in each
+Automattic repo before your first commit there. A rebase, a merge, and a
+cherry-pick also make commits, so set it before them too:
 
 ```bash
 git config user.email matias.benedetto@automattic.com
