@@ -72,9 +72,9 @@ that each skill has both links.
 
 All the skills of the Big River repo come from that repo, with no change:
 `pr-review-handoff`, `pr-risk-tier`, `pr-reviewers`, `sbox`,
-`site-builder-logs` and `site-builder-sandbox`. A separate worktree keeps them
-on `origin/trunk`, so a branch change in the main clone does not change the
-skills. Each skill has one link in each skill folder of an agent:
+`site-builder-logs`, `site-builder-sandbox` and `visual-evidence`. A separate
+worktree keeps them on `origin/trunk`, so a branch change in the main clone
+does not change the skills. Each skill has one link in each skill folder of an agent:
 
 ```
 ~/.claude/skills/<skill> ─┬─> ~/dev/a8c/team-skills-big-river-trunk/skills/<skill>
@@ -84,7 +84,8 @@ skills. Each skill has one link in each skill folder of an agent:
 Claude Code, Codex and Gemini CLI load the skills through these links. The
 `global/AGENTS.md` table also names each `SKILL.md`, for agents with no skill
 support. For `pr-reviewers`, `topics/pr-reviewers.md` names the `SKILL.md`
-instead, and the table names the topic. `pr-review-handoff` uses
+instead, and the table names the topic. For `visual-evidence`,
+`topics/ui-screenshots.md` names the `SKILL.md`. `pr-review-handoff` uses
 `pr-risk-tier` to set the risk tier of a PR. To get the latest version, run:
 
 ```bash

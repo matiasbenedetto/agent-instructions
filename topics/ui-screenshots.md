@@ -8,6 +8,14 @@ The sections from "What counts as a UI change" to "Rules" are for screenshots
 in a PR. The section "Videos and terminal recordings" applies to all test
 evidence, in a PR or not.
 
+The Big River `visual-evidence` skill has the same rules for the team:
+`/home/matias/dev/a8c/team-skills-big-river-trunk/skills/visual-evidence/SKILL.md`.
+If this file and the skill do not agree, obey this file. The skill also has
+the `terminal-video` script, which records a command and converts it to an
+MP4 in one step. The skill writes `<plugin root>` in the script path. These
+skills load through links, not through the plugin, so use this path:
+`/home/matias/dev/a8c/team-skills-big-river-trunk/skills/visual-evidence/scripts/terminal-video`.
+
 ## What counts as a UI change
 
 - Changes to markup, components, templates, CSS, themes, or design tokens.
