@@ -88,6 +88,7 @@ external_skills=(
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/sbox"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/site-builder-logs"
 	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/site-builder-sandbox"
+	"$HOME/dev/a8c/team-skills-big-river-trunk/skills/visual-evidence"
 )
 for skill in "${external_skills[@]}"; do
 	if [ -f "$skill/SKILL.md" ]; then
